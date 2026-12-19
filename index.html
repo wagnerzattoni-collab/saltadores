@@ -1,0 +1,815 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Saltadores do Multiverso</title>
+<meta name="apple-mobile-web-app-title" content="Saltadores">
+<meta name="theme-color" content="#13294b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: firme e encorajador, como um instrutor que confia no aluno
+   IDEA: caderneta de campanha: cada nível é uma etapa da trilha, cada sessão uma missão de 20 min
+   PICTURE: a trilha vertical de 5 insígnias e, no treino, a própria questão com o teclado
+   COLOUR and TYPE: azul-marinho dominante, branco, vermelho de acento; Saira Condensed + Nunito Sans
+   LAYOUT: coluna única para celular, até 560px, faixas azuis de borda a borda */
+:root{color-scheme:light dark;
+--bg:#ffffff;--ink:#0f1b2d;--mut:#5a6678;
+--navy:#13294b;--navy2:#e8edf5;--red:#c8102e;--ok:#11804a;--line:#d5dce7;
+--card:#ffffff;--gold:#e0a516}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--line:#2a3d60;--card:#112040}}
+:root[data-theme=dark]{--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--line:#2a3d60;--card:#112040}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
+h1,h2,h3{font-family:"Saira Condensed",sans-serif;line-height:1.05;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.top{background:var(--navy);color:#fff;padding:14px max(4vw,16px) 16px}
+.top .row{max-width:560px;margin:auto;display:flex;align-items:center;gap:12px}
+.top h1{font-size:24px;flex:1}
+.chip{background:rgba(255,255,255,.12);border:0;border-radius:99px;padding:8px 14px;min-height:40px;color:#fff;font-weight:700;font-size:14px}
+main{max-width:560px;margin:auto;padding:18px max(4vw,16px) 60px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+.btn{display:block;width:100%;min-height:52px;border:0;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:17px;padding:12px 16px}
+.btn.sec{background:var(--navy2);color:var(--ink)}
+.btn.ghost{background:none;border:2px solid var(--line);color:var(--ink)}
+.btn+.btn{margin-top:10px}
+.mut{color:var(--mut);font-size:14px}
+.big{font-size:44px;font-family:"Saira Condensed";font-weight:800;line-height:1}
+.prof{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.prof button.p{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:18px 10px;min-height:150px}
+.av{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 auto 8px;color:#fff;font:800 26px "Saira Condensed"}
+.trail{position:relative;padding-left:4px}
+.lvl{display:flex;gap:14px;align-items:flex-start;padding:10px 0;position:relative}
+.lvl:not(:last-child)::after{content:"";position:absolute;left:27px;top:62px;bottom:-10px;width:4px;background:var(--line);border-radius:2px}
+.ins{flex:none;width:58px;height:58px}
+.lvl .tx{flex:1;padding-top:4px}
+.lvl h3{font-size:21px}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 9px;border-radius:99px;background:var(--navy2);margin-top:4px}
+.tag.go{background:var(--red);color:#fff}.tag.ready{background:var(--gold);color:#1a1200}.tag.done{background:var(--ok);color:#fff}
+.bar{height:10px;background:var(--navy2);border-radius:6px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--red)}
+.q{font-size:18px;line-height:1.55}
+.fr{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;font-weight:800;line-height:1.1;margin:0 3px;font-size:.95em}
+.fr span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+.fig{display:flex;justify-content:center;margin:12px 0}
+.steps{margin:14px 0 0;padding:0;list-style:none}
+.steps li{border-left:4px solid var(--line);padding:6px 0 6px 12px;margin-bottom:6px}
+.steps li.cur{border-color:var(--red)}.steps li.ok{border-color:var(--ok)}
+.steps li.bad{border-color:var(--red)}
+.disp{display:flex;align-items:center;gap:10px;margin:10px 0}
+.disp .v{flex:1;min-height:56px;border:2px solid var(--line);border-radius:12px;font:800 28px "Saira Condensed";display:flex;align-items:center;padding:0 14px;letter-spacing:.5px}
+.disp .v.e{color:var(--mut);font:600 16px "Nunito Sans"}
+.kp{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kp button{min-height:54px;border-radius:12px;border:1px solid var(--line);background:var(--navy2);font:800 24px "Saira Condensed"}
+.kp button.ent{background:var(--red);color:#fff;grid-column:span 2;font-size:20px}
+.fb{border-radius:12px;padding:12px 14px;margin-top:12px;font-weight:600}
+.fb.ok{background:rgba(40,170,100,.16)}
+.fb.bad{background:rgba(200,16,46,.13)}
+.ex li{opacity:1}.ex li.hid{display:none}
+.aula h3{font-size:22px;margin-bottom:4px}.aula p{margin:10px 0 0;font-size:17px;line-height:1.55}
+.fig svg{max-width:100%}.steps.ex li{font-size:17px}.steps .fig{margin:10px 0 4px}
+details summary{cursor:pointer;min-height:44px;display:flex;align-items:center}
+.note{font-size:13px;color:var(--mut);display:flex;gap:8px;align-items:center;margin:4px 0 10px}
+.prog{display:flex;gap:6px;margin:4px 0 12px}.prog i{flex:1;height:7px;border-radius:4px;background:var(--navy2)}.prog i.d{background:var(--ok)}.prog i.x{background:var(--red)}.prog i.c{background:var(--gold)}
+.lab{font-weight:800;font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;border-bottom:1px solid var(--line);text-align:left}td.n{text-align:right;white-space:nowrap}
+.pin{display:flex;gap:8px;justify-content:center;margin:10px 0}.pin i{width:16px;height:16px;border-radius:50%;border:2px solid var(--ink)}.pin i.f{background:var(--ink)}
+.sync{font-size:12px;opacity:.75}
+.scene{background:var(--navy2);border-radius:16px;padding:10px 6px 4px;display:flex;justify-content:space-around;align-items:flex-end;gap:4px;min-height:150px}
+.ch{display:flex;flex-direction:column;align-items:center;font-size:12px;font-weight:800;color:var(--ink);opacity:.35;transition:opacity .2s}.ch.on{opacity:1}
+.ch svg{width:min(26vw,104px);height:auto;overflow:visible}
+.lines p{margin:10px 0;font-size:17px}.lines p b{font-family:"Saira Condensed";font-size:18px}.lines p.hid{display:none}
+.lines p.vil b{color:var(--red)}
+.worlds{display:grid;gap:12px}
+.world{display:flex;gap:14px;align-items:center;text-align:left;width:100%;border:2px solid var(--line);background:var(--card);border-radius:16px;padding:14px;min-height:96px}
+.world.lock{opacity:.55}.world svg{flex:none;width:76px;height:76px}
+.world h3{font-size:22px}
+.pals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.pals button{border:2px solid var(--line);background:var(--card);border-radius:16px;padding:12px 8px;min-height:170px}
+.pals button svg{width:96px;height:96px}
+.trap{border:2px dashed var(--red);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.lnk{background:none;border:0;color:var(--red);font-weight:800;padding:8px 0;min-height:44px}
+@media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><h1 id="ttl">Saltadores do Multiverso</h1><span class="sync" id="sync"></span><button class="chip" id="who" hidden></button></div></header>
+<main id="app"><p>Carregando…</p></main>
+<script>
+/* cada família tem seu código no link: ...?f=CODIGO. Sem código, o app pede o link da família. */
+(function(){var m=/[?&]f=([A-Za-z0-9_-]{20,})/.exec(location.search||''),c='';
+ try{if(m){c=m[1];localStorage.setItem('saltadores-familia',c)}else{c=localStorage.getItem('saltadores-familia')||''}}catch(e){c=m?m[1]:''}
+ if(c&&!m){try{history.replaceState(null,'',location.pathname+'?f='+c)}catch(e){}}
+ window.FAM_CODE=c})();
+</script>
+<script>
+{
+/* ---------- utilidades ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const pick=a=>a[R(0,a.length-1)];
+const gcd=(a,b)=>b?gcd(b,a%b):Math.abs(a);
+const lcm=(a,b)=>a/gcd(a,b)*b;
+const red=([p,q])=>{const g=gcd(p,q)||1;return[p/g,q/g]};
+const F=(p,q)=>q===1?`<b>${p}</b>`:`<span class="fr"><span>${p}</span><span>${q}</span></span>`;
+const FF=a=>F(a[0],a[1]);
+const num=n=>String(n).replace('.',',');
+const money=v=>'R$ '+v.toFixed(2).replace('.',',');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const ddmm=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
+function parse(s){s=s.trim().replace(',', '.');if(!s)return null;
+  if(s.includes('/')){const[a,b]=s.split('/');if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||+b===0)return null;return[+a,+b]}
+  if(!/^\d+(\.\d+)?$/.test(s))return null;const dec=(s.split('.')[1]||'').length;const q=10**dec;return red([Math.round(+s*q),q])}
+const A=(v,irr)=>({v:Array.isArray(v)?v:[v,1],irr:!!irr});
+const I=n=>[n,1];const RA=(a,b)=>red([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]);const RS=(a,b)=>{const n=a[0]*b[1]-b[0]*a[1],d=a[1]*b[1];return n<0?[n,d]:red([n,d])};const RM=(a,b)=>red([a[0]*b[0],a[1]*b[1]]);const RD=(a,b)=>red([a[0]*b[1],a[1]*b[0]]);
+const fx=Y=>{if(Y[1]===1)return num(Y[0]);for(const t of[10,100,1000])if(t%Y[1]===0&&Y[0]<0===false&&Y[1]!==1){const d=Y[0]*(t/Y[1])/t;if(Y[1]!==2&&Y[1]!==4&&Y[1]!==8)return num(+d.toFixed(3))}return F(Y[0],Y[1])};const req=(a,b)=>a[0]*b[1]===b[0]*a[1];
+
+/* ---------- desenho ---------- */
+function figBar(p,q){const w=280,h=60,cw=w/q;let s='';for(let i=0;i<q;i++)s+=`<rect x="${i*cw+1}" y="1" width="${cw-2}" height="${h-2}" rx="4" fill="${i<p?'#c8102e':'none'}" stroke="currentColor" stroke-width="2"/>`;return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="barra dividida em ${q} partes, ${p} pintadas">${s}</svg>`}
+function figPie(p,q){const r=70,c=74;let s='';for(let i=0;i<q;i++){const a0=2*Math.PI*i/q-Math.PI/2,a1=2*Math.PI*(i+1)/q-Math.PI/2;const x0=c+r*Math.cos(a0),y0=c+r*Math.sin(a0),x1=c+r*Math.cos(a1),y1=c+r*Math.sin(a1);s+=`<path d="M${c},${c} L${x0.toFixed(1)},${y0.toFixed(1)} A${r},${r} 0 ${q===1?1:0} 1 ${x1.toFixed(1)},${y1.toFixed(1)} Z" fill="${i<p?'#c8102e':'none'}" stroke="currentColor" stroke-width="2"/>`}return`<svg width="148" height="148" viewBox="0 0 148 148" role="img" aria-label="círculo dividido em ${q} partes, ${p} pintadas">${s}</svg>`}
+
+
+/* ---------- desenhos das explicações (SVG, cabem no celular) ---------- */
+const FC={r:'#c8102e',g:'#e0a516',k:'#11804a',b:'#3b82c4',rl:'rgba(200,16,46,.30)'};
+const SV=(w,h,b,lab)=>`<svg viewBox="0 0 ${w} ${h}" width="100%" style="max-width:${w}px;height:auto;display:block;margin:auto;overflow:visible" role="img" aria-label="${lab||'desenho da explicação'}" font-family="Nunito Sans,system-ui,sans-serif">${b}</svg>`;
+const TX=(x,y,s,o={})=>`<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}" text-anchor="${o.a||'middle'}" font-size="${o.s||15}" font-weight="${o.w||800}" fill="${o.c||'currentColor'}">${s}</text>`;
+const FT=(x,y,a,b,s=15,c)=>{const hw=Math.max(String(a).length,String(b).length)*s*.32+3;return TX(x,y-4,a,{s,c})+`<line x1="${(x-hw).toFixed(1)}" y1="${y}" x2="${(x+hw).toFixed(1)}" y2="${y}" stroke="${c||'currentColor'}" stroke-width="2"/>`+TX(x,y+s+1,b,{s,c})};
+/* barra: q partes; fill = número de partes vermelhas ou função i->cor|'out'|null */
+function BAR(x,y,w,h,q,fill,o={}){const tot=o.ws?o.ws.reduce((a,b)=>a+b,0):q;const ws=o.ws?o.ws.map(v=>v*w/tot):Array(q).fill(w/q);let s='',cx=x;
+ for(let i=0;i<q;i++){const f=typeof fill==='function'?fill(i):(i<fill?FC.r:null);const cw=ws[i];
+  if(f==='out'){s+=`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" fill="${FC.g}" fill-opacity=".28" stroke="currentColor" stroke-width="1.5"/><path d="M${(cx+3).toFixed(1)},${y+3} L${(cx+cw-3).toFixed(1)},${y+h-3} M${(cx+cw-3).toFixed(1)},${y+3} L${(cx+3).toFixed(1)},${y+h-3}" stroke="${FC.r}" stroke-width="2"/>`}
+  else s+=`<rect x="${cx.toFixed(1)}" y="${y}" width="${cw.toFixed(1)}" height="${h}" fill="${f||'none'}" stroke="currentColor" stroke-width="1.5"/>`;
+  if(o.labs&&o.labs[i]!=null&&o.labs[i]!=='')s+=TX(cx+cw/2,y+h/2+5,o.labs[i],{s:Math.min(15,cw*.5),c:!f||f==='out'||f===FC.rl?'currentColor':f===FC.g?'#1a1200':'#fff'});
+  cx+=cw}
+ if(o.grp){let gx=x;for(let j=0;j<q;j++){gx+=ws[j];if((j+1)%o.grp===0&&j<q-1)s+=`<line x1="${gx.toFixed(1)}" y1="${y-4}" x2="${gx.toFixed(1)}" y2="${y+h+4}" stroke="currentColor" stroke-width="3.5"/>`}}
+ return s+`<rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}" fill="none" stroke="currentColor" stroke-width="2.5" rx="2"/>`}
+/* chave { } com texto; up=true fica em cima */
+function BR(x1,x2,y,up,t,c='currentColor'){const d=up?-1:1,m=(x1+x2)/2,e=Math.min(8,(x2-x1)/4);
+ return`<path d="M${x1.toFixed(1)},${y} q0,${d*e} ${e},${d*e} H${(m-e).toFixed(1)} q${e},0 ${e},${d*e} q0,${-d*e} ${e},${-d*e} H${(x2-e).toFixed(1)} q${e},0 ${e},${-d*e}" fill="none" stroke="${c}" stroke-width="2"/>`+TX(m,up?y-2*e-7:y+2*e+17,t,{s:14,c})}
+/* várias barras do mesmo tamanho, uma embaixo da outra (rótulo à esquerda) */
+function ROWS(rows,o={}){const W=o.w||320,lx=50,bw=W-lx-6,h=o.h||34,gap=o.gap||16;let s='',y=8;
+ rows.forEach(r=>{if(r.lab!=null)s+=Array.isArray(r.lab)?FT(lx/2-2,y+h/2-1,r.lab[0],r.lab[1],14,r.lc):TX(lx/2-2,y+h/2+6,r.lab,{s:r.ls||16,c:r.lc});
+  s+=BAR(lx,y,bw*(r.wf||1),h,r.q,r.f!=null?r.f:r.p,{labs:r.labs,grp:r.grp,ws:r.ws});
+  if(r.note){s+=TX(lx,y+h+16,r.note,{a:'start',s:13,w:700,c:r.nc}).replace('<text ','<text style="paint-order:stroke;stroke:var(--card);stroke-width:5px" ');y+=16}
+  y+=h+gap});
+ if(o.guide!=null){const gx=lx+bw*o.guide;s+=`<line x1="${gx.toFixed(1)}" y1="2" x2="${gx.toFixed(1)}" y2="${y-gap+6}" stroke="${FC.k}" stroke-width="2.5" stroke-dasharray="5 4"/>`}
+ return SV(W,y-gap+12,s,o.lab)}
+/* reta numérica de 0 a max, com tracinhos a cada 1/den */
+function NL(max,den,marks,o={}){const W=o.w||320,x0=18,x1=W-18,y=56,n=max*den;let s=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="currentColor" stroke-width="2.5"/>`;
+ for(let i=0;i<=n;i++){const x=x0+(x1-x0)*i/n,big=i%den===0;if(!big&&den>30)continue;s+=`<line x1="${x.toFixed(1)}" y1="${y-(big?10:6)}" x2="${x.toFixed(1)}" y2="${y+(big?10:6)}" stroke="currentColor" stroke-width="${big?2.5:1.5}"/>`;if(big)s+=TX(x,y+28,i/den,{s:15})}
+ marks.forEach(m=>{const x=x0+(x1-x0)*m.v[0]/m.v[1]/max;s+=`<circle cx="${x.toFixed(1)}" cy="${y}" r="6.5" fill="${m.c||FC.r}"/>`+FT(x,y-26,m.v[0],m.v[1],13,m.c||FC.r)});
+ return SV(W,y+36,s,o.lab||'reta numérica')}
+/* bolinhas separadas em g grupos de k; os hl primeiros grupos em destaque */
+function DOTS(g,k,hl,o={}){const W=320,gap=8,bw=(W-gap*(g-1))/g,cols=Math.max(1,Math.min(k,Math.floor((bw-8)/15))),rows=Math.ceil(k/cols),bh=rows*15+12;let s='';
+ for(let j=0;j<g;j++){const bx=j*(bw+gap),on=j<hl;s+=`<rect x="${(bx+1).toFixed(1)}" y="1" width="${(bw-2).toFixed(1)}" height="${bh}" rx="8" fill="${on?'rgba(200,16,46,.12)':'none'}" stroke="${on?FC.r:'currentColor'}" stroke-width="2"/>`;
+  const cw=(bw-8)/cols;for(let i=0;i<k;i++)s+=`<circle cx="${(bx+4+cw*(i%cols+.5)).toFixed(1)}" cy="${(13+15*Math.floor(i/cols)).toFixed(1)}" r="5" fill="${on?FC.r:'none'}" stroke="${on?FC.r:'currentColor'}" stroke-width="1.5"/>`;
+  s+=TX(bx+bw/2,bh+20,k,{s:14,c:on?FC.r:'currentColor'})}
+ return SV(W,bh+28,s,o.lab||`${g} grupos de ${k}`)}
+/* fita: q partes iguais, com valores dentro e chaves */
+function TAPE(q,f,o={}){const W=o.w||320,x=8,w=W-16,h=38,cw=w/q,br=o.br||[];const up=br.some(b=>b.up),dn=br.some(b=>!b.up),y=up?40:6;
+ let s=BAR(x,y,w,h,q,f,{labs:o.labs,grp:o.grp});br.forEach(b=>{s+=BR(x+b.a*cw+2,x+b.b*cw-2,b.up?y-4:y+h+4,b.up,b.t,b.c)});
+ return SV(W,y+h+(dn?46:8),s,o.lab)}
+const STACK=(...a)=>`<div style="display:grid;gap:14px;width:100%">${a.join('')}</div>`;
+const ALL=(q,v)=>Array(q).fill(v);
+/* "do que sobrou": barra do total e, embaixo, barra só do que sobrou */
+function RESTO(N,p1,q1,p2,q2,o={}){const W=320,x=8,w=W-16,h=36,cw=w/q1,g1=N*p1/q1,r1=N-g1,g2=r1*p2/q2,u=r1/q2,stg=o.stage||9,c1=o.n1||'1º gasto',c2=o.n2||'2º gasto';let s='',y=36;
+ s+=BR(x+2,x+w-2,y-4,true,`total ${num(N)}`);s+=BAR(x,y,w,h,q1,p1,{labs:ALL(q1,num(N/q1))});
+ s+=BR(x+2,x+p1*cw-2,y+h+4,false,`${c1} ${num(g1)}`,FC.r);
+ if(stg>=2)s+=BR(x+p1*cw+2,x+w-2,y+h+4,false,`sobrou ${num(r1)}`);
+ let H=y+h+46;
+ if(stg>=3){const rx=x+p1*cw,y2=y+h+62;s+=`<path d="M${rx.toFixed(1)},${y+h+30} V${y2-4} M${(x+w).toFixed(1)},${y+h+30} V${y2-4}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+  s+=BAR(rx,y2,x+w-rx,h,q2,i=>i<p2?FC.g:null,{labs:ALL(q2,num(u))});s+=BR(rx+2,rx+(x+w-rx)*p2/q2-2,y2+h+4,false,`${c2} ${num(g2)}`,'#b07d00');
+  if(stg>=4)s+=BR(rx+(x+w-rx)*p2/q2+2,x+w-2,y2+h+4,false,`fica ${num(r1-g2)}`,FC.k);H=y2+h+46}
+ return SV(W,H,s,'barra do total e barra do que sobrou')}
+/* fração de fração: a/b de c/d */
+function FFR(a,b,c,d){return ROWS([{q:d,p:c,lab:[c,d]},{q:b*d,f:i=>Math.floor(i/b)<c?(i%b<a?FC.g:FC.rl):null,grp:b,lab:[a*c,b*d],lc:'#b07d00'}],{lab:`${a}/${b} de ${c}/${d}`})}
+/* fichas em fila (tabuada, caminho de contas) */
+function CHIPS(items,o={}){const W=320,n=items.length,gap=o.arrow?22:8,cw=(W-gap*(n-1))/n,h=40;let s='';
+ items.forEach((it,i)=>{const x=i*(cw+gap),on=it.on;s+=`<rect x="${(x+1).toFixed(1)}" y="${o.arrow?22:4}" width="${(cw-2).toFixed(1)}" height="${h}" rx="10" fill="${on?FC.k:'none'}" stroke="${on?FC.k:'currentColor'}" stroke-width="2"/>`+TX(x+cw/2,(o.arrow?22:4)+h/2+6,it.t,{s:17,c:on?'#fff':'currentColor'});
+  if(o.arrow&&i<n-1){const ax=x+cw+2;s+=`<path d="M${ax.toFixed(1)},${22+h/2} h${gap-6} m-6,-5 l6,5 l-6,5" fill="none" stroke="currentColor" stroke-width="2"/>`;if(items[i+1].op)s+=TX(ax+gap/2,15,items[i+1].op,{s:13,c:FC.r})}
+  if(it.u)s+=TX(x+cw/2,(o.arrow?22:4)+h+17,it.u,{s:12,w:700})});
+ return SV(W,(o.arrow?22:4)+h+(items.some(i=>i.u)?24:6),s,o.lab)}
+/* soma ou subtração de frações, com o recorte no mmc */
+function OPF(a,b,c,d,op){const L=lcm(b,d),x=a*L/b,y=c*L/d;const R0=[{q:b,p:a,lab:[a,b]},{q:d,f:i=>i<c?FC.g:null,lab:[c,d]}];
+ if(L>36)return ROWS(R0);
+ const cut=[{q:L,p:x,grp:L/b,lab:[x,L],note:`${F0(a,b)} cortado em ${L} pedaços`},{q:L,f:i=>i<y?FC.g:null,grp:L/d,lab:[y,L],note:`${F0(c,d)} cortado em ${L} pedaços`}];
+ let res;if(op==='+'&&x+y>L)res=[{q:L,f:i=>i<x?FC.r:FC.g,lab:'1',note:'juntando: enche 1 inteiro...',nc:FC.k},{q:L,f:i=>i<x+y-L?FC.g:null,lab:[x+y-L,L],note:`...e sobram ${x+y-L}/${L}. Total: ${x+y}/${L}`,nc:FC.k}];
+ else res=[op==='+'?{q:L,f:i=>i<x?FC.r:i<x+y?FC.g:null,lab:[x+y,L],note:'juntando',nc:FC.k}:{q:L,f:i=>i<x-y?FC.r:i<x?'out':null,lab:[x-y,L],note:'tirando os amarelos',nc:FC.k}];
+ return ROWS([...R0,...cut,...res],{lab:'frações recortadas no mesmo tamanho'})}
+const F0=(a,b)=>`${a}/${b}`;
+
+/* ---------- níveis ---------- */
+const LV=[
+{n:1,nome:'Conceito concreto',obj:'Entender o que é uma fração: partes iguais de um todo e de uma quantidade.',
+ ex:{t:'Uma barra de chocolate tem 6 pedaços iguais. Comi 2. Que fração da barra comi? E que fração sobrou?',fig:figBar(2,6),
+  s:['O <b>denominador</b> (embaixo) diz em quantas partes <b>iguais</b> o todo foi dividido: 6.','O <b>numerador</b> (em cima) diz quantas partes estamos contando: comi 2, então comi '+F(2,6)+'.','Sobraram 6 − 2 = 4 pedaços: '+F(4,6)+' da barra.','Repare: '+F(2,6)+' + '+F(4,6)+' = '+F(6,6)+' = 1 barra inteira.']}},
+{n:2,nome:'Técnica',obj:'Frações equivalentes, simplificar e comparar.',
+ ex:{t:'Simplifique '+F(18,24)+' e depois descubra o número que falta em '+F(2,3)+' = '+F('?',12)+'.',
+  s:['Para simplificar, procure um número que divida em cima e embaixo. O maior deles é o mdc(18, 24) = 6.','18 ÷ 6 = 3 e 24 ÷ 6 = 4. Então '+F(18,24)+' = '+F(3,4)+'. Não dá para dividir mais: está na forma <b>irredutível</b>.','Para a equivalente: o denominador 3 virou 12, ou seja, foi multiplicado por 4.','O que se faz embaixo, faz-se em cima: 2 × 4 = 8. Então '+F(2,3)+' = '+F(8,12)+'.']}},
+{n:3,nome:'Um passo',obj:'Somar, subtrair e calcular fração de uma quantidade.',
+ ex:{t:'Calcule '+F(2,3)+' + '+F(1,4)+'. Depois calcule '+F(3,5)+' de 40.',
+  s:['Só dá para somar pedaços do mesmo tamanho. Ache o mmc(3, 4) = 12.',F(2,3)+' = '+F(8,12)+' e '+F(1,4)+' = '+F(3,12)+'.','Agora some os numeradores: '+F(8,12)+' + '+F(3,12)+' = '+F(11,12)+'.','Fração de quantidade: '+F(1,5)+' de 40 é 40 ÷ 5 = 8.','Então '+F(3,5)+' de 40 = 3 × 8 = <b>24</b>.']}},
+{n:4,nome:'Vários passos',obj:'Problemas que encadeiam duas ou mais contas. Cada etapa é conferida.',
+ ex:{t:'Lia tinha R$ 120. Gastou '+F(1,3)+' com um lanche e '+F(1,4)+' <b>do que sobrou</b> com um livro. Com quanto ficou?',
+  s:['Etapa 1: lanche = '+F(1,3)+' de 120 = 120 ÷ 3 = R$ 40.','Etapa 2: sobrou 120 − 40 = R$ 80.','Etapa 3: livro = '+F(1,4)+' <b>de 80</b> (não de 120!) = R$ 20.','Etapa 4: ficou com 80 − 20 = <b>R$ 60</b>.','Dica de prova: sublinhe a expressão “do que sobrou”. Ela muda o todo.']}},
+{n:5,nome:'Nível de prova',obj:'Questões no estilo do CMC, inclusive questões reais adaptadas, resolvidas por etapas.',
+ ex:{t:'Um tanque estava com '+F(3,5)+' da capacidade. Depois de retirar 24 litros, ficou com '+F(1,3)+'. Qual a capacidade do tanque?',
+  s:['Os 24 litros são a diferença entre as duas frações: '+F(3,5)+' − '+F(1,3)+'.','mmc(5, 3) = 15: '+F(9,15)+' − '+F(5,15)+' = '+F(4,15)+'.','Então 4 partes de 15 valem 24 litros, e 1 parte vale 24 ÷ 4 = 6 litros.','O tanque inteiro tem 15 partes: 15 × 6 = <b>90 litros</b>.','Estratégia: descubra quanto vale <b>uma parte</b>; depois multiplique.']}}
+];
+
+/* ---------- geradores (cada um devolve {t,fig,steps,hint,sol}) ---------- */
+const NOMES=['Ana','Bruno','Caio','Duda','Enzo','Lia','Pedro','Sofia','Theo','Clara'];
+const G={
+1:[
+ ()=>{const q=R(3,10),p=R(1,q-1),pie=Math.random()<.5;return{t:'Que fração da figura está pintada?',fig:pie?figPie(p,q):figBar(p,q),steps:[{l:'Fração pintada',a:A([p,q]),tr:[{v:[p,q-p],m:'Truque do Meio-a-Meio! Você comparou pintadas com não pintadas. O denominador é o total de partes.'}]}],
+  hint:'Conte todas as partes iguais (denominador) e depois só as pintadas (numerador).',sol:[`São ${q} partes iguais: denominador ${q}.`,`Pintadas: ${p}: numerador ${p}.`,`Resposta: ${F(p,q)}.`]}},
+ ()=>{const q=pick([4,6,8,10,12]),p=R(1,q-1),n=pick(NOMES);return{mir:{tp:'volta',q:Y=>`Coloque de volta: fração comida (${F(p,q)}) + sua resposta (${fx(Y)}) = ?`,f:Y=>RA(Y,[p,q]),alvo:()=>I(1),at:()=>'1 pizza inteira'},t:`Uma pizza foi cortada em ${q} fatias iguais. ${n} comeu ${p}. Que fração da pizza <b>sobrou</b>?`,fig:figPie(q-p,q),steps:[{l:'Fração que sobrou',a:A([q-p,q]),tr:[{v:[p,q],m:'Quase! Essa é a fração que foi comida, não a que sobrou. Leia a pergunta até o fim.'}]}],
+  hint:'Primeiro descubra quantas fatias sobraram. O denominador é o total de fatias.',sol:[`Sobraram ${q} − ${p} = ${q-p} fatias.`,`A pizza tem ${q} fatias: denominador ${q}.`,`Sobrou ${F(q-p,q)} da pizza.`]}},
+ ()=>{const q=R(2,6),k=R(2,12),N=q*k,n=pick(NOMES);return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} × ${q} = ?`,f:Y=>RM(Y,I(q)),alvo:()=>I(N),at:()=>`${N}, o total de figurinhas`},t:`${n} tem ${N} figurinhas e deu ${F(1,q)} delas ao irmão. Quantas figurinhas deu?`,sfig:DOTS(q,k,1),steps:[{l:'Figurinhas',a:A(k)}],
+  hint:`${F(1,q)} quer dizer: divida em ${q} grupos iguais e pegue um grupo.`,sol:[`Dividir ${N} em ${q} grupos iguais: ${N} ÷ ${q} = ${k}.`,`Um grupo = ${k} figurinhas.`]}},
+ ()=>{const q=R(3,6),p=R(2,q-1),k=R(2,8),N=q*k;return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ ${p} × ${q} = ?`,f:Y=>RM(RD(Y,I(p)),I(q)),alvo:()=>I(N),at:()=>`${N}, o total de lápis`},t:`Uma caixa tem ${N} lápis. ${F(p,q)} deles são azuis. Quantos lápis azuis há?`,sfig:N<=40?DOTS(q,k,p):TAPE(q,p,{labs:ALL(q,k),br:[{a:0,b:p,t:p*k+' azuis',up:true,c:FC.r},{a:0,b:q,t:N+' lápis',up:false}]}),steps:[{l:'Lápis azuis',a:A(p*k)}],
+  hint:`Primeiro ache ${F(1,q)} de ${N}. Depois multiplique por ${p}.`,sol:[`${F(1,q)} de ${N} = ${N} ÷ ${q} = ${k}.`,`${F(p,q)} = ${p} × ${k} = ${p*k} lápis.`]}}
+],
+2:[
+ ()=>{let a,b;do{b=R(2,9);a=R(1,b-1)}while(gcd(a,b)!==1);const k=R(2,9);return{mir:{tp:'volta',q:Y=>`Sua fração tem que valer o mesmo que ${F(a*k,b*k)}. Multiplicação cruzada: ${Y[0]} × ${b*k} = ?`,f:Y=>I(Y[0]*b*k),alvo:Y=>I(a*k*Y[1]),at:Y=>`${a*k} × ${Y[1]} = ${a*k*Y[1]}`},t:`Simplifique ${F(a*k,b*k)} até a forma <b>irredutível</b>.`,sfig:b*k<=30?ROWS([{q:b*k,p:a*k,grp:k,lab:[a*k,b*k],note:'juntando de '+k+' em '+k},{q:b,p:a,lab:[a,b]}],{guide:a/b}):'',steps:[{l:'Fração simplificada',a:A([a,b],true),tr:[{v:[a,b*k],m:'Truque do Divide-Só-Em-Cima! O que se faz no numerador tem que ser feito no denominador.'},{v:[a*k,b],m:'Truque do Divide-Só-Em-Cima, ao contrário! Divida em cima E embaixo.'}]}],
+  hint:'Ache um número que divida o numerador e o denominador. Repita até não dar mais.',sol:[`mdc(${a*k}, ${b*k}) = ${k}.`,`${a*k} ÷ ${k} = ${a} e ${b*k} ÷ ${k} = ${b}.`,`Resposta: ${F(a,b)}.`]}},
+ ()=>{let a,b;do{b=R(2,9);a=R(1,b-1)}while(gcd(a,b)!==1);const k=R(2,8);const top=Math.random()<.5;
+  return top?{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ ${k} = ?`,f:Y=>RD(Y,I(k)),alvo:()=>I(a),at:()=>`${a}, o numerador original`},t:`Qual número substitui o ? para que as frações sejam equivalentes?<div class="fig q">${F(a,b)} = ${F('?',b*k)}</div>`,sfig:b*k<=30?ROWS([{q:b,p:a,lab:[a,b]},{q:b*k,p:a*k,grp:k,lab:[a*k,b*k],note:'cada pedaço cortado em '+k}],{guide:a/b}):'',steps:[{l:'Número que falta',a:A(a*k)}],hint:`Por quanto o ${b} foi multiplicado para virar ${b*k}?`,sol:[`${b} × ${k} = ${b*k}.`,`Faça o mesmo em cima: ${a} × ${k} = ${a*k}.`]}
+  :{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ ${k} = ?`,f:Y=>RD(Y,I(k)),alvo:()=>I(b),at:()=>`${b}, o denominador original`},t:`Qual número substitui o ? para que as frações sejam equivalentes?<div class="fig q">${F(a,b)} = ${F(a*k,'?')}</div>`,sfig:b*k<=30?ROWS([{q:b,p:a,lab:[a,b]},{q:b*k,p:a*k,grp:k,lab:[a*k,b*k],note:'cada pedaço cortado em '+k}],{guide:a/b}):'',steps:[{l:'Número que falta',a:A(b*k)}],hint:`Por quanto o ${a} foi multiplicado para virar ${a*k}?`,sol:[`${a} × ${k} = ${a*k}.`,`Faça o mesmo embaixo: ${b} × ${k} = ${b*k}.`]}},
+ ()=>{let a,b,c,d;do{b=R(2,9);d=R(2,9);a=R(1,b-1);c=R(1,d-1)}while(b===d||a*d===c*b||gcd(a,b)>1||gcd(c,d)>1);const L=lcm(b,d),x=a*L/b,y=c*L/d,big=x>y?[a,b]:[c,d];
+  return{t:`Qual é a <b>maior</b> fração: ${F(a,b)} ou ${F(c,d)}? Digite a maior.`,sfig:L<=30?ROWS([{q:L,p:x,grp:L/b,lab:[x,L],note:a+'/'+b+' = '+x+'/'+L},{q:L,f:i=>i<y?FC.b:null,grp:L/d,lab:[y,L],note:c+'/'+d+' = '+y+'/'+L}]):NL(1,L,[{v:[a,b],c:FC.r},{v:[c,d],c:FC.b}]),steps:[{l:'Maior fração',a:A(big)}],hint:'Transforme as duas para o mesmo denominador (use o mmc) e compare os numeradores.',
+  sol:[`mmc(${b}, ${d}) = ${L}.`,`${F(a,b)} = ${F(x,L)} e ${F(c,d)} = ${F(y,L)}.`,`A maior é ${FF(big)}.`]}}
+],
+3:[
+ ()=>{let a,b,c,d,op;do{b=R(2,10);d=R(2,10);a=R(1,b-1);c=R(1,d-1);op=Math.random()<.55?'+':'−';if(op==='−'&&a*d<c*b){[a,b,c,d]=[c,d,a,b]}}while((op==='−'&&a*d===c*b)||gcd(a,b)>1||gcd(c,d)>1);
+  const L=lcm(b,d),x=a*L/b,y=c*L/d,r=red([op==='+'?x+y:x-y,L]);
+  return{mir:{tp:'inversa',q:Y=>`Prova real: ${fx(Y)} ${op==='+'?'−':'+'} ${F(c,d)} = ?`,f:Y=>op==='+'?RS(Y,[c,d]):RA(Y,[c,d]),alvo:()=>red([a,b]),at:()=>`${F(a,b)}, a primeira fração`},t:`Calcule e dê a resposta na forma irredutível:<div class="fig q">${F(a,b)} ${op} ${F(c,d)}</div>`,sfig:OPF(a,b,c,d,op),steps:[{l:'Resultado',a:A(r,true),tr:op==='+'?[{v:[a+c,b+d],m:'Truque do Quase-Soma! Você somou os denominadores. Só se somam pedaços do mesmo tamanho: iguale os denominadores antes.'}]:[{v:[Math.abs(a-c)||1,Math.abs(b-d)||1],m:'Truque do Quase-Soma! Você subtraiu os denominadores. Iguale os denominadores antes.'}]}],hint:'Primeiro deixe os denominadores iguais com o mmc. Só depois some ou subtraia os numeradores.',
+  sol:[`mmc(${b}, ${d}) = ${L}.`,`${F(a,b)} = ${F(x,L)} e ${F(c,d)} = ${F(y,L)}.`,`${F(x,L)} ${op} ${F(y,L)} = ${F(op==='+'?x+y:x-y,L)}`+(r[1]!==L||r[0]!==(op==='+'?x+y:x-y)?` = ${FF(r)}.`:'.')]}},
+ ()=>{const q=R(3,9),p=R(2,q-1),k=R(3,25),N=q*k,ctx=pick([['Uma escola tem','alunos','usam óculos','alunos'],['Um livro tem','páginas','já foram lidas','páginas'],['Um sítio tem','galinhas','são brancas','galinhas']]);
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ ${p} × ${q} = ?`,f:Y=>RM(RD(Y,I(p)),I(q)),alvo:()=>I(N),at:()=>`${N}, o total`},t:`${ctx[0]} ${N} ${ctx[1]}. ${F(p,q)} deles ${ctx[2]}. Quantos?`.replace(' deles',ctx[1]==='páginas'||ctx[1]==='galinhas'?' delas':' deles'),sfig:TAPE(q,p,{labs:ALL(q,k),br:[{a:0,b:p,t:p+' × '+k+' = '+p*k,up:true,c:FC.r},{a:0,b:q,t:N+' = '+q+' partes de '+k,up:false}]}),steps:[{l:'Quantidade',a:A(p*k)}],hint:`Ache ${F(1,q)} de ${N} primeiro.`,sol:[`${F(1,q)} de ${N} = ${N} ÷ ${q} = ${k}.`,`${F(p,q)} de ${N} = ${p} × ${k} = ${p*k}.`]}},
+ ()=>{let a,b,c,d;do{b=pick([2,3,4,5,6,8]);d=pick([2,3,4,5,6,8]);a=R(1,b-1);c=R(1,d-1)}while(b===d||a*d<=c*b||gcd(a,b)>1||gcd(c,d)>1);const L=lcm(b,d),x=a*L/b,y=c*L/d,r=red([x-y,L]);
+  return{mir:{tp:'inversa',q:Y=>`Prova real: ${fx(Y)} + ${F(c,d)} = ?`,f:Y=>RA(Y,[c,d]),alvo:()=>red([a,b]),at:()=>`${F(a,b)} de litro, o que havia na garrafa`},t:`Uma garrafa tinha ${F(a,b)} de litro de suco. Bebi ${F(c,d)} de litro. Quanto sobrou, em litros? (forma irredutível)`,sfig:OPF(a,b,c,d,'−'),steps:[{l:'Litros que sobraram',a:A(r,true)}],hint:'Sobrou = o que tinha − o que bebi. Iguale os denominadores.',
+  sol:[`${F(a,b)} − ${F(c,d)}, com mmc ${L}: ${F(x,L)} − ${F(y,L)} = ${F(x-y,L)}.`,`Simplificando: ${FF(r)} de litro.`]}}
+],
+4:[
+ ()=>{const q1=pick([2,3,4,5]),p1=q1===4?pick([1,3]):R(1,q1-1),q2=pick([2,3,4,5]),p2=q2===4?pick([1,3]):R(1,q2-1),k=R(1,4),N=q1*q2*k*pick([1,2]),g1=N*p1/q1,r1=N-g1,g2=r1*p2/q2,n=pick(NOMES);
+  return{mir:{tp:'volta',q:Y=>`Coloque tudo de volta: lanche (${g1}) + livro (${g2}) + o que sobrou (${fx(Y)}) = ?`,f:Y=>RA(I(g1+g2),Y),alvo:()=>I(N),at:()=>`R$ ${N}, o dinheiro do começo`},t:`${n} tinha R$ ${N}. Gastou ${F(p1,q1)} com um lanche e ${F(p2,q2)} <b>do que sobrou</b> com um livro. Com quanto ficou?`,
+  sfig:RESTO(N,p1,q1,p2,q2,{n1:'lanche',n2:'livro'}),steps:[{l:'1. Quanto gastou com o lanche (R$)?',a:A(g1)},{l:'2. Quanto sobrou depois do lanche (R$)?',a:A(r1)},{l:'3. Quanto gastou com o livro (R$)?',a:A(g2),tr:[{v:[N*p2/q2,1],m:'Truque do Esquece-o-Resto! O livro é uma fração do que SOBROU, não do dinheiro inicial.'}]},{l:'4. Com quanto ficou no final (R$)?',a:A(r1-g2)}],
+  hint:'O livro é uma fração do que SOBROU, não do dinheiro inicial.',sol:[`Lanche: ${F(p1,q1)} de ${N} = ${g1}.`,`Sobrou: ${N} − ${g1} = ${r1}.`,`Livro: ${F(p2,q2)} de ${r1} = ${g2}.`,`Ficou com ${r1} − ${g2} = R$ ${r1-g2}.`]}},
+ ()=>{let q,p;do{q=R(3,8);p=R(1,q-1)}while(gcd(p,q)>1);const k=R(3,15),N=q*k,X=(q-p)*k,n=pick(NOMES);
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta: gaste ${F(p,q)} de ${fx(Y)}. Quanto sobra? (${fx(Y)} − ${fx(Y)} ÷ ${q} × ${p})`,f:Y=>RS(Y,RM(RD(Y,I(q)),I(p))),alvo:()=>I(X),at:()=>`R$ ${X}, o que sobrou no enunciado`},t:`${n} gastou ${F(p,q)} da mesada e ainda ficou com R$ ${X}. Qual era a mesada?`,
+  sfig:TAPE(q,p,{labs:[...ALL(p,''),...ALL(q-p,k)],br:[{a:0,b:p,t:'gastou',up:false,c:FC.r},{a:p,b:q,t:'ficou '+X,up:false},{a:0,b:q,t:'mesada = '+q+' × '+k+' = '+N,up:true}]}),steps:[{l:'1. Que fração da mesada sobrou?',a:A([q-p,q])},{l:`2. Quanto vale ${F(1,q)} da mesada (R$)?`,a:A(k)},{l:'3. Qual era a mesada (R$)?',a:A(N)}],
+  hint:`Se sobrou ${q-p} de ${q} partes, cada parte vale R$ ${X} ÷ ${q-p}.`,sol:[`Sobrou 1 − ${F(p,q)} = ${F(q-p,q)}.`,`${q-p} partes valem ${X}, então 1 parte vale ${X} ÷ ${q-p} = ${k}.`,`A mesada tem ${q} partes: ${q} × ${k} = R$ ${N}.`]}},
+ ()=>{let p,q;do{q=R(2,6);p=R(1,q-1)}while(gcd(p,q)!==1);let m1=R(2,5),m2;do{m2=R(2,5)}while(m2===m1);
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta: a turma B comeu ${fx(Y)} de ${q*m2} fatias. Multiplicação cruzada com ${F(p,q)}: ${fx(Y)} × ${q} = ?`,f:Y=>RM(Y,I(q)),alvo:()=>I(p*q*m2),at:()=>`${p} × ${q*m2} = ${p*q*m2}`},t:`Duas turmas ganharam pizzas do mesmo tamanho. A turma A cortou a sua em ${q*m1} fatias e comeu ${p*m1}. A turma B cortou a sua em ${q*m2} fatias e comeu <b>a mesma quantidade de pizza</b> que a turma A. Quantas fatias a turma B comeu?`,
+  sfig:ROWS([{q:q*m1,p:p*m1,grp:m1,lab:[p*m1,q*m1],note:'turma A'},{q:q,p:p,lab:[p,q],note:'simplificada'},{q:q*m2,p:p*m2,grp:m2,lab:[p*m2,q*m2],note:'turma B'}],{guide:p/q}),steps:[{l:'1. Que fração da pizza a turma A comeu? (irredutível)',a:A([p,q],true)},{l:'2. Quantas fatias a turma B comeu?',a:A(p*m2)}],
+  hint:'Mesma quantidade de pizza = mesma fração. Simplifique a fração da turma A e use equivalência.',sol:[`${F(p*m1,q*m1)} = ${F(p,q)}.`,`${F(p,q)} de ${q*m2} fatias = ${q*m2} ÷ ${q} × ${p} = ${p*m2} fatias.`]}}
+]};
+/* nível 5: questões fixas (3 delas são questões reais do CMC adaptadas para etapas) */
+const P5=[
+ {mir:{tp:'volta',q:Y=>`Coloque de volta: (465 + ${fx(Y)}) são todos os praticantes, e ${fx(Y)} tem que ser ${F(2,7)} disso. (465 + ${fx(Y)}) ÷ 7 × 2 = ?`,f:Y=>RM(RD(RA(I(465),Y),I(7)),I(2)),alvo:Y=>Y,at:Y=>`a sua própria resposta, ${fx(Y)}`},fonte:'CMC 2025/26, questão 3 (adaptada)',t:`Na pesquisa do CMC: ${F(3,4)} dos alunos praticam pelo menos uma modalidade esportiva. Dentre os que praticam, ${F(2,7)} praticam pelo menos duas. Sabe-se que 465 alunos praticam <b>exatamente uma</b> modalidade. Quantos praticam mais de uma?`,
+  steps:[{l:'1. Que fração dos praticantes faz exatamente UMA modalidade?',a:A([5,7]),tr:[{v:[3,4],m:'Doutor Quase te pegou! O 3/4 fala de todos os alunos; aqui a pergunta é sobre os praticantes.'}]},{l:`2. Quantos alunos são ${F(1,7)} dos praticantes?`,a:A(93)},{l:'3. Quantos praticam mais de uma?',a:A(186)}],
+  hint:`Quem não pratica “pelo menos duas” pratica exatamente uma. O ${F(3,4)} é uma pista que não precisa ser usada!`,sol:[`Exatamente uma = 1 − ${F(2,7)} = ${F(5,7)} dos praticantes.`,`${F(5,7)} = 465, então ${F(1,7)} = 465 ÷ 5 = 93.`,`Mais de uma = ${F(2,7)} = 2 × 93 = 186.`]},
+ {mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} − 18 − 6 − 15 = ? (deve sobrar o que a turma D comeu)`,f:Y=>RS(Y,I(39)),alvo:()=>I(30),at:()=>'30, as fatias da turma D'},fonte:'CMC 2026/27, questão 11 (adaptada)',t:`Quatro turmas receberam pizzas iguais e cada uma comeu <b>a mesma quantidade</b>. A turma A dividiu a sua em 24 fatias e comeu 18. A turma B dividiu em 8 fatias. Na turma C, depois de comer, sobraram 5 fatias. Na turma D, a fração comida tem numerador 30. Quantas fatias as quatro turmas comeram juntas?`,
+  steps:[{l:'1. Que fração da pizza cada turma comeu? (irredutível)',a:A([3,4],true)},{l:'2. Fatias que a turma B comeu',a:A(6)},{l:'3. Fatias que a turma C comeu',a:A(15)},{l:'4. Fatias que a turma D comeu',a:A(30)},{l:'5. Total de fatias comidas',a:A(69)}],
+  hint:'Se cada uma comeu 3/4, sobrou 1/4. Na turma C, 5 fatias são 1/4.',sol:[`${F(18,24)} = ${F(3,4)}.`,`B: ${F(3,4)} de 8 = 6.`,`C: sobrou ${F(1,4)} = 5 fatias, então tinha 20 e comeu 15.`,`D: ${F(30,40)} = ${F(3,4)}, comeu 30.`,`Total: 18 + 6 + 15 + 30 = 69.`]},
+ {mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} × 200 = ?`,f:Y=>RM(Y,I(200)),alvo:()=>I(75),at:()=>'75, as moedas de R$ 0,25'},fonte:'CMC 2026/27, questão 7 (adaptada)',t:'O cofre de Diego tem R$ 67,65 só em moedas de R$ 0,10, R$ 0,25 e R$ 0,50. Há 34 moedas de R$ 0,10 e 91 de R$ 0,50. Tirando uma moeda ao acaso, qual a probabilidade de ser de R$ 0,25?',
+  steps:[{l:'1. Quantos reais há nas moedas de R$ 0,10 e R$ 0,50 juntas? (use vírgula)',a:A(parse('48,9'))},{l:'2. Quantas moedas de R$ 0,25 há?',a:A(75)},{l:'3. Quantas moedas há no total?',a:A(200)},{l:'4. Probabilidade (fração irredutível)',a:A([3,8],true)}],
+  hint:'Probabilidade = moedas de R$ 0,25 ÷ total de moedas.',sol:['34 × 0,10 = 3,40 e 91 × 0,50 = 45,50: juntas 48,90.','Sobram 67,65 − 48,90 = 18,75 em moedas de 0,25: 18,75 ÷ 0,25 = 75.','Total: 34 + 91 + 75 = 200.',`Probabilidade: ${F(75,200)} = ${F(3,8)}.`]},
+ {mir:{tp:'volta',q:Y=>`Coloque de volta: comece com ${fx(Y)}, tire ${F(1,3)} (lanche) e depois ${F(1,4)} do que sobrou (livro). Quanto fica?`,f:Y=>RM(RM(Y,[2,3]),[3,4]),alvo:()=>I(30),at:()=>'R$ 30, o que Joana tinha no fim'},fonte:'Questão nova no estilo da prova',t:`Joana gastou ${F(1,3)} da mesada com lanche e ${F(1,4)} <b>do que sobrou</b> com um livro. Ficou com R$ 30. Qual era a mesada?`,
+  steps:[{l:'1. Que fração da mesada sobrou depois do lanche?',a:A([2,3])},{l:'2. O livro custou que fração da mesada inteira? (irredutível)',a:A([1,6],true)},{l:'3. Que fração da mesada sobrou no final? (irredutível)',a:A([1,2],true)},{l:'4. Qual era a mesada (R$)?',a:A(60)}],
+  hint:`${F(1,4)} de ${F(2,3)} é ${F(1,4)} × ${F(2,3)}.`,sol:[`Depois do lanche: 1 − ${F(1,3)} = ${F(2,3)}.`,`Livro: ${F(1,4)} de ${F(2,3)} = ${F(2,12)} = ${F(1,6)}.`,`Sobrou: ${F(2,3)} − ${F(1,6)} = ${F(4,6)} − ${F(1,6)} = ${F(3,6)} = ${F(1,2)}.`,'Metade da mesada = 30, então a mesada é R$ 60.']},
+ {mir:{tp:'volta',q:Y=>`Coloque de volta: ${fx(Y)} × ${F(2,5)} × ${F(3,4)} = ?`,f:Y=>RM(RM(Y,[2,5]),[3,4]),alvo:()=>I(6),at:()=>'6, as meninas de óculos'},fonte:'Questão nova no estilo da prova',t:`Numa turma, ${F(2,5)} dos alunos são meninas. Das meninas, ${F(3,4)} usam óculos, e são 6 as meninas de óculos. Quantos alunos tem a turma?`,
+  steps:[{l:'1. Quantas meninas há na turma?',a:A(8)},{l:'2. Quantos alunos há na turma?',a:A(20)}],
+  hint:'Ande de trás para frente: 6 é 3/4 das meninas. Ache 1/4 primeiro.',sol:[`${F(3,4)} das meninas = 6, então ${F(1,4)} = 2 e as meninas são 8.`,`8 = ${F(2,5)} da turma, então ${F(1,5)} = 4 e a turma tem 20 alunos.`]}
+];
+
+/* ---------- AULAS: ideias com desenho + 2 exemplos resolvidos por nível ---------- */
+const AULA={
+1:{cards:[
+ {h:'Fração só existe com partes IGUAIS',fig:ROWS([{q:4,p:1,lab:'✓',lc:FC.k,note:'4 partes iguais: a vermelha é 1/4',nc:FC.k},{q:4,p:1,ws:[2.2,.6,.6,.6],lab:'✗',lc:FC.r,note:'partes diferentes: NÃO é 1/4',nc:FC.r}]),
+  t:'Antes de dar nome à fração, confira se todas as partes têm o mesmo tamanho. Cortar a lona em um pedaço gigante e um nanico não dá “metade”: é o truque do Meio-a-Meio.'},
+ {h:'Quem é quem na fração',fig:STACK(`<div style="font-size:34px;text-align:center">${F(3,5)}</div>`,TAPE(5,3,{br:[{a:0,b:3,t:'3 pintadas: numerador',up:true,c:FC.r},{a:0,b:5,t:'5 partes iguais: denominador',up:false}]})),
+  t:'O número de <b>baixo</b> (denominador) conta em quantas partes iguais o inteiro foi cortado. O de <b>cima</b> (numerador) conta quantas dessas partes estamos pegando.'},
+ {h:'Fração de uma quantidade',fig:DOTS(3,4,2),
+  t:`${F(2,3)} de 12 balas: o 3 de baixo manda separar as 12 em <b>3 grupos iguais</b> (12 ÷ 3 = 4 em cada). O 2 de cima manda pegar <b>2 grupos</b>: 2 × 4 = <b>8 balas</b>.`},
+ {h:'Fração também é um número',fig:NL(1,5,[{v:[3,5]}]),
+  t:`Na reta, o espaço de 0 até 1 é o inteiro. Corte em 5 partes iguais e ande 3: ali mora o ${F(3,5)}. Se andar as 5, chega no 1, porque ${F(5,5)} = 1.`}],
+ex:[
+ {t:'Uma barra de chocolate tem 6 pedaços iguais. Comi 2. Que fração da barra comi? E que fração sobrou?',fig:TAPE(6,0),
+  s:['O <b>denominador</b> diz em quantas partes <b>iguais</b> o todo foi dividido: 6.',
+   ['O <b>numerador</b> diz quantas partes estamos contando: comi 2, então comi '+F(2,6)+'.',TAPE(6,2,{br:[{a:0,b:2,t:'comi 2',up:false,c:FC.r}]})],
+   ['Sobraram 6 − 2 = 4 pedaços: '+F(4,6)+' da barra.',TAPE(6,i=>i<2?FC.r:FC.g,{br:[{a:0,b:2,t:'comi',up:false,c:FC.r},{a:2,b:6,t:'sobrou 4',up:false,c:'#b07d00'}]})],
+   'Repare: '+F(2,6)+' + '+F(4,6)+' = '+F(6,6)+' = 1 barra inteira. Comeu + sobrou = tudo. Esse é o jeito de conferir.']},
+ {t:'Uma caixa tem 20 figurinhas. '+F(3,4)+' delas são de jogadores. Quantas são de jogadores?',
+  s:[['O 4 de baixo manda separar as 20 figurinhas em <b>4 grupos iguais</b>: 20 ÷ 4 = 5 em cada grupo.',DOTS(4,5,0)],
+   ['O 3 de cima manda pegar <b>3 grupos</b>.',DOTS(4,5,3)],
+   '3 grupos de 5: 3 × 5 = <b>15 figurinhas</b> de jogadores.',
+   'Conferindo: sobrou 1 grupo (5 figurinhas), e 15 + 5 = 20. ✓ No caderno, desenhe os grupos quando estiver em dúvida.']}]},
+2:{cards:[
+ {h:'Mesmo tamanho, nomes diferentes',fig:ROWS([{q:2,p:1,lab:[1,2]},{q:4,p:2,lab:[2,4]},{q:8,p:4,lab:[4,8]}],{guide:.5}),
+  t:`A parte pintada é do mesmo tamanho nas três barras (olhe a linha verde). Então ${F(1,2)} = ${F(2,4)} = ${F(4,8)}. São frações <b>equivalentes</b>: mesma quantidade, pedaços de tamanhos diferentes.`},
+ {h:'A regra de ouro',fig:ROWS([{q:3,p:2,lab:[2,3]},{q:12,p:8,grp:4,lab:[8,12],note:'cada terço cortado em 4'}],{guide:2/3}),
+  t:`Multiplicar em cima <b>e</b> embaixo pelo mesmo número só corta cada pedaço em pedaços menores. A parte pintada não muda: ${F(2,3)} = ${F('2 × 4','3 × 4')} = ${F(8,12)}.`},
+ {h:'Simplificar = juntar pedaços',fig:ROWS([{q:8,p:6,grp:2,lab:[6,8],note:'juntando de 2 em 2'},{q:4,p:3,lab:[3,4]}],{guide:.75}),
+  t:`Em ${F(6,8)}, junte os pedaços de 2 em 2: ficam 4 pedaços maiores, 3 pintados. ${F(6,8)} = ${F(3,4)}. Dividiu por 2 em cima <b>e</b> embaixo. Quem divide só em cima cai no truque do Divide-Só-Em-Cima.`},
+ {h:'Comparar: primeiro, pedaços iguais',fig:ROWS([{q:12,p:8,grp:4,lab:[8,12],note:`${F0(2,3)} = 8/12`},{q:12,p:9,grp:3,lab:[9,12],note:`${F0(3,4)} = 9/12`}],{guide:.75}),
+  t:`${F(2,3)} ou ${F(3,4)}? Os pedaços são de tamanhos diferentes, então corte os dois em 12 (o mmc de 3 e 4). ${F(2,3)} = ${F(8,12)} e ${F(3,4)} = ${F(9,12)}. Agora dá para comparar: 9 > 8, então ${F(3,4)} é maior.`}],
+ex:[
+ {t:'Simplifique '+F(18,24)+' e depois descubra o número que falta em '+F(2,3)+' = '+F('?',12)+'.',
+  s:['Para simplificar, procure um número que divida em cima e embaixo. O maior deles é o mdc(18, 24) = 6.',
+   ['18 ÷ 6 = 3 e 24 ÷ 6 = 4. Então '+F(18,24)+' = '+F(3,4)+'. No desenho: juntamos os pedaços de 6 em 6.',ROWS([{q:24,p:18,grp:6,lab:[18,24]},{q:4,p:3,lab:[3,4]}],{guide:.75})],
+   'Não dá para dividir 3 e 4 pelo mesmo número (só pelo 1): está na forma <b>irredutível</b>.',
+   'Para a equivalente: o denominador 3 virou 12, ou seja, foi multiplicado por 4.',
+   ['O que se faz embaixo, faz-se em cima: 2 × 4 = 8. Então '+F(2,3)+' = '+F(8,12)+'.',ROWS([{q:3,p:2,lab:[2,3]},{q:12,p:8,grp:4,lab:[8,12]}],{guide:2/3})]]},
+ {t:'Qual é a maior fração: '+F(3,5)+' ou '+F(2,3)+'?',fig:ROWS([{q:5,p:3,lab:[3,5]},{q:3,p:2,lab:[2,3]}]),
+  s:['Denominadores diferentes: os pedaços têm tamanhos diferentes. Comparar só o de cima (3 > 2) engana!',
+   'Corte tudo no mesmo tamanho: mmc(5, 3) = 15.',
+   [F(3,5)+' = '+F(9,15)+' (× 3 em cima e embaixo) e '+F(2,3)+' = '+F(10,15)+' (× 5 em cima e embaixo).',ROWS([{q:15,p:9,grp:3,lab:[9,15]},{q:15,p:10,grp:5,lab:[10,15]}])],
+   ['Agora os pedaços são iguais: 10 > 9. A maior é <b>'+F(2,3)+'</b>. Na reta, ela fica mais à direita.',NL(1,15,[{v:[9,15],c:FC.r},{v:[10,15],c:FC.b}])]]}]},
+3:{cards:[
+ {h:'O truque da Quase-Soma',fig:ROWS([{q:2,p:1,lab:[1,2]},{q:3,f:i=>i<1?FC.g:null,lab:[1,3]},{q:5,p:2,lab:'2/5?',lc:FC.r,ls:14,note:'menor que 1/2 sozinho!',nc:FC.r}],{guide:.5}),
+  t:`A Quase-Soma jura que ${F(1,2)} + ${F(1,3)} = ${F(2,5)} (somou em cima e embaixo). Olhe o desenho: ${F(2,5)} é <b>menor</b> que ${F(1,2)} sozinho! Somar mais um pedaço não pode diminuir. Por isso <b>nunca</b> se somam os denominadores.`},
+ {h:'Corte tudo no mesmo tamanho',fig:OPF(1,2,1,3,'+'),
+  t:`Meio e terço são pedaços diferentes. Corte tudo em sextos (6 é o mmc de 2 e 3): ${F(1,2)} = ${F(3,6)} e ${F(1,3)} = ${F(2,6)}. Agora os pedaços são iguais e é só juntar: ${F(3,6)} + ${F(2,6)} = ${F(5,6)}. O denominador fica 6, porque o tamanho do pedaço não mudou.`},
+ {h:'Achar o mmc rapidinho',fig:CHIPS([{t:'6',u:'6 ÷ 4? não'},{t:'12',on:1,u:'12 ÷ 4 = 3 ✓'},{t:'18'},{t:'24'}],{lab:'tabuada do 6'}),
+  t:'Escreva a tabuada do <b>maior</b> denominador e pare no primeiro número que o menor também divide. mmc(4, 6): 6 não dá, 12 dá (12 ÷ 4 = 3). Então mmc = 12.'},
+ {h:'Subtrair é do mesmo jeito',fig:OPF(3,4,1,3,'−'),
+  t:`${F(3,4)} − ${F(1,3)}: corte tudo em 12. ${F(3,4)} = ${F(9,12)} e ${F(1,3)} = ${F(4,12)}. Dos 9 pedaços, tire 4 (os riscados): sobram ${F(5,12)}.`},
+ {h:'Fração de uma quantidade',fig:TAPE(5,3,{labs:ALL(5,'8'),br:[{a:0,b:3,t:'3/5 de 40 = 24',up:true,c:FC.r},{a:0,b:5,t:'40 = 5 partes de 8',up:false}]}),
+  t:`${F(3,5)} de 40: 1 parte = 40 ÷ 5 = 8. São 3 partes: 3 × 8 = <b>24</b>. Desenhe essa barra no caderno sempre que travar.`}],
+ex:[
+ {t:'Calcule '+F(2,3)+' + '+F(1,4)+'. Depois calcule '+F(3,5)+' de 40.',fig:ROWS([{q:3,p:2,lab:[2,3]},{q:4,f:i=>i<1?FC.g:null,lab:[1,4]}]),
+  s:['Só dá para somar pedaços do mesmo tamanho. Ache o mmc(3, 4): tabuada do 4: 4, 8, <b>12</b> (12 ÷ 3 = 4 ✓). mmc = 12.',
+   [F(2,3)+' = '+F(8,12)+' (× 4) e '+F(1,4)+' = '+F(3,12)+' (× 3).',ROWS([{q:12,p:8,grp:4,lab:[8,12]},{q:12,f:i=>i<3?FC.g:null,grp:3,lab:[3,12]}])],
+   ['Agora some só os numeradores: '+F(8,12)+' + '+F(3,12)+' = <b>'+F(11,12)+'</b>.',ROWS([{q:12,f:i=>i<8?FC.r:i<11?FC.g:null,lab:[11,12]}])],
+   ['Fração de quantidade: '+F(1,5)+' de 40 é 40 ÷ 5 = 8.',TAPE(5,0,{labs:ALL(5,'8'),br:[{a:0,b:5,t:'40',up:false}]})],
+   ['Então '+F(3,5)+' de 40 = 3 × 8 = <b>24</b>.',TAPE(5,3,{labs:ALL(5,'8'),br:[{a:0,b:3,t:'24',up:true,c:FC.r},{a:0,b:5,t:'40',up:false}]})]]},
+ {t:'Uma garrafa tinha '+F(5,6)+' de litro de suco. Bebi '+F(1,4)+' de litro. Quanto sobrou?',fig:ROWS([{q:6,p:5,lab:[5,6]},{q:4,f:i=>i<1?FC.g:null,lab:[1,4]}]),
+  s:['Sobrou = o que tinha − o que bebi: '+F(5,6)+' − '+F(1,4)+'. Os pedaços têm tamanhos diferentes!',
+   'mmc(6, 4): tabuada do 6: 6 (não dá), <b>12</b> (12 ÷ 4 = 3 ✓). mmc = 12.',
+   [F(5,6)+' = '+F(10,12)+' (× 2) e '+F(1,4)+' = '+F(3,12)+' (× 3).',ROWS([{q:12,p:10,grp:2,lab:[10,12]},{q:12,f:i=>i<3?FC.g:null,grp:3,lab:[3,12]}])],
+   ['Tire os 3 pedaços que bebi: '+F(10,12)+' − '+F(3,12)+' = <b>'+F(7,12)+'</b>.',ROWS([{q:12,f:i=>i<7?FC.r:i<10?'out':null,lab:[7,12]}])],
+   'Dá para simplificar? 7 só divide por 1 e por 7, e 12 não divide por 7. Está irredutível: sobrou '+F(7,12)+' de litro.',
+   'Prova real: '+F(7,12)+' + '+F(3,12)+' = '+F(10,12)+' = '+F(5,6)+'. ✓ Voltou ao que tinha.']}]},
+4:{cards:[
+ {h:'“Do que sobrou” muda o inteiro',fig:RESTO(120,1,3,1,4,{n1:'lanche',n2:'livro'}),
+  t:`Lia tinha R$ 120 e gastou ${F(1,3)} no lanche (40). O livro custou ${F(1,4)} <b>do que sobrou</b>: o inteiro agora é 80, não 120. Desenhe uma segunda barra só com o que sobrou e corte <b>ela</b> em 4.`},
+ {h:'Uma etapa de cada vez',fig:CHIPS([{t:'120',u:'tinha'},{t:'80',op:'− 40',u:'depois do lanche'},{t:'60',op:'− 20',u:'no final',on:1}],{arrow:1,lab:'caminho das contas'}),
+  t:'Antes de calcular, escreva as etapas no caderno: 1) quanto gastou primeiro, 2) quanto sobrou, 3) quanto gastou depois, 4) com quanto ficou. Cada etapa usa o resultado da anterior.'},
+ {h:'Andar de trás para frente',fig:TAPE(5,2,{labs:['?','?','10','10','10'],br:[{a:0,b:2,t:'gastou 2/5',up:false,c:FC.r},{a:2,b:5,t:'ficou 30',up:false},{a:0,b:5,t:'mesada = 5 × 10 = 50',up:true}]}),
+  t:`Gastou ${F(2,5)} e ficou com R$ 30. Quem ficou é ${F(3,5)}: 3 partes valem 30, então <b>1 parte</b> vale 30 ÷ 3 = 10. A mesada tem 5 partes: 5 × 10 = R$ 50.`}],
+ex:[
+ {t:'Lia tinha R$ 120. Gastou '+F(1,3)+' com um lanche e '+F(1,4)+' <b>do que sobrou</b> com um livro. Com quanto ficou?',
+  s:[['Etapa 1: lanche = '+F(1,3)+' de 120 = 120 ÷ 3 = R$ 40.',RESTO(120,1,3,1,4,{stage:1,n1:'lanche',n2:'livro'})],
+   ['Etapa 2: sobrou 120 − 40 = R$ 80.',RESTO(120,1,3,1,4,{stage:2,n1:'lanche',n2:'livro'})],
+   ['Etapa 3: livro = '+F(1,4)+' <b>de 80</b> (não de 120!) = 80 ÷ 4 = R$ 20.',RESTO(120,1,3,1,4,{stage:3,n1:'lanche',n2:'livro'})],
+   ['Etapa 4: ficou com 80 − 20 = <b>R$ 60</b>.',RESTO(120,1,3,1,4,{stage:4,n1:'lanche',n2:'livro'})],
+   'Prova real: 40 + 20 + 60 = 120. ✓ Dica de prova: sublinhe “do que sobrou”. Ela muda o inteiro.']},
+ {t:'Theo gastou '+F(3,8)+' da mesada e ainda ficou com R$ 40. Qual era a mesada?',
+  s:[['Se gastou '+F(3,8)+', ficou com '+F(5,8)+' (8 − 3 = 5 partes).',TAPE(8,3,{br:[{a:0,b:3,t:'gastou',up:false,c:FC.r},{a:3,b:8,t:'ficou R$ 40',up:false}]})],
+   ['5 partes valem 40, então 1 parte vale 40 ÷ 5 = R$ 8.',TAPE(8,3,{labs:['?','?','?','8','8','8','8','8'],br:[{a:0,b:3,t:'gastou',up:false,c:FC.r},{a:3,b:8,t:'ficou R$ 40',up:false}]})],
+   ['A mesada inteira tem 8 partes: 8 × 8 = <b>R$ 64</b>.',TAPE(8,3,{labs:ALL(8,'8'),br:[{a:0,b:8,t:'mesada = 64',up:true},{a:0,b:3,t:'24',up:false,c:FC.r},{a:3,b:8,t:'40',up:false}]})],
+   'Prova real: '+F(3,8)+' de 64 = 3 × 8 = 24; 64 − 24 = 40. ✓']}]},
+5:{cards:[
+ {h:'Descubra quanto vale UMA parte',fig:ROWS([{q:15,p:9,grp:3,lab:[9,15],note:'tinha 3/5 = 9/15'},{q:15,f:i=>i<5?FC.r:i<9?FC.g:null,grp:5,lab:[5,15],note:'ficou 1/3 = 5/15; amarelos = 24 litros',nc:'#b07d00'}]),
+  t:`O truque de quase toda questão de prova: ache quanto vale <b>um pedaço</b>. Um tanque tinha ${F(3,5)}, tiraram 24 litros e ficou ${F(1,3)}. Em quinze avos: 9 pedaços viraram 5, então 4 pedaços (os amarelos) = 24 litros, e 1 pedaço = 6 litros.`},
+ {h:'Fração de fração',fig:FFR(1,4,2,3),
+  t:`${F(1,4)} <b>de</b> ${F(2,3)}: corte cada terço em 4 e pegue 1 pedaço de cada terço pintado. São 2 pedaços de 12: ${F(2,12)} = ${F(1,6)}. Atalho: “de” vira vezes: ${F(1,4)} × ${F(2,3)} = ${F(2,12)}.`},
+ {h:'Prova tem informação de sobra',fig:CHIPS([{t:'1',u:'sublinhe'},{t:'2',u:'risque'},{t:'3',u:'desenhe'},{t:'4',on:1,u:'confira'}],{lab:'roteiro de prova'}),
+  t:'Na prova do CMC sempre aparece um número que não precisa ser usado. Sublinhe a pergunta, risque o que não vai usar, desenhe a barra e só depois faça contas. No fim, coloque a resposta de volta no problema.'}],
+ex:[
+ {t:'Um tanque estava com '+F(3,5)+' da capacidade. Depois de retirar 24 litros, ficou com '+F(1,3)+'. Qual a capacidade do tanque?',
+  s:['Os 24 litros são a diferença entre as duas frações: '+F(3,5)+' − '+F(1,3)+'.',
+   ['mmc(5, 3) = 15: '+F(9,15)+' − '+F(5,15)+' = '+F(4,15)+'.',ROWS([{q:15,f:i=>i<5?FC.r:i<9?FC.g:null,grp:5,lab:[9,15],note:'amarelos = 4/15 = 24 litros',nc:'#b07d00'}])],
+   ['Então 4 pedaços de 15 valem 24 litros, e 1 pedaço vale 24 ÷ 4 = 6 litros.',TAPE(15,i=>i<5?FC.r:i<9?FC.g:null,{labs:ALL(15,'6'),br:[{a:5,b:9,t:'24 L',up:false,c:'#b07d00'}]})],
+   ['O tanque inteiro tem 15 pedaços: 15 × 6 = <b>90 litros</b>.',TAPE(15,i=>i<5?FC.r:i<9?FC.g:null,{labs:ALL(15,'6'),br:[{a:0,b:15,t:'15 × 6 = 90 litros',up:true}]})],
+   'Prova real: '+F(3,5)+' de 90 = 54; 54 − 24 = 30; e '+F(1,3)+' de 90 = 30. ✓']},
+ {t:'Num pomar, '+F(2,3)+' das árvores são laranjeiras. Das árvores restantes, '+F(3,4)+' são limoeiros e as outras 5 são mangueiras. Quantas árvores há no pomar?',
+  s:['As restantes (não laranjeiras) são 1 − '+F(2,3)+' = '+F(1,3)+' do pomar. O 2/3 só serve para descobrir isso.',
+   ['Das restantes, '+F(3,4)+' são limoeiros, então as mangueiras são '+F(1,4)+' das restantes: e '+F(1,4)+' = 5 árvores.',TAPE(4,i=>i<3?FC.g:null,{labs:['5','5','5','5'],br:[{a:0,b:3,t:'limoeiros',up:false,c:'#b07d00'},{a:3,b:4,t:'5',up:false},{a:0,b:4,t:'restantes',up:true}]})],
+   'Restantes = 4 × 5 = 20 árvores.',
+   ['As 20 restantes são '+F(1,3)+' do pomar: o pomar tem 3 × 20 = <b>60 árvores</b>.',TAPE(3,2,{labs:['20','20','20'],br:[{a:0,b:2,t:'laranjeiras 40',up:false,c:FC.r},{a:2,b:3,t:'restantes 20',up:false},{a:0,b:3,t:'pomar = 60',up:true}]})],
+   'Prova real: 40 laranjeiras + 15 limoeiros + 5 mangueiras = 60. ✓ Estratégia: ande de trás para frente, uma barra para cada “das restantes”.']}]}
+};
+/* desenhos das resoluções das questões de nível de prova */
+P5[0].sfig=TAPE(7,i=>i<5?FC.b:FC.r,{labs:ALL(7,'93'),br:[{a:0,b:5,t:'exatamente uma: 465',up:false,c:FC.b},{a:5,b:7,t:'186',up:false,c:FC.r},{a:0,b:7,t:'praticantes',up:true}]});
+P5[1].sfig=ROWS([{q:24,p:18,grp:6,lab:[18,24]},{q:8,p:6,grp:2,lab:[6,8]},{q:4,p:3,lab:[3,4]}],{guide:.75});
+P5[3].sfig=RESTO(60,1,3,1,4,{n1:'lanche',n2:'livro'});
+P5[4].sfig=STACK(TAPE(4,i=>i<3?FC.g:null,{labs:ALL(4,'2'),br:[{a:0,b:4,t:'meninas = 8',up:true},{a:0,b:3,t:'6 de óculos',up:false,c:'#b07d00'}]}),TAPE(5,2,{labs:ALL(5,'4'),br:[{a:0,b:5,t:'turma = 5 × 4 = 20',up:true},{a:0,b:2,t:'meninas = 8',up:false,c:FC.r}]}));
+const stepHtml=x=>Array.isArray(x)?`${x[0]}<div class="fig">${x[1]}</div>`:x;
+const cardHtml=c=>`<div class="card aula pop"><h3>${c.h}</h3>${c.fig?`<div class="fig">${c.fig}</div>`:''}<p>${c.t}</p></div>`;
+const exHtml=(E,upto)=>`<div class="card"><div class="q">${E.t}</div>${E.fig?`<div class="fig">${E.fig}</div>`:''}<ol class="steps ex">${E.s.map((x,i)=>`<li class="${upto==null||i<=upto?'':'hid'} ${i===upto?'cur':''}">${stepHtml(x)}</li>`).join('')}</ol></div>`;
+
+function gen(lv,g){if(lv===5){const q=P5[g%P5.length];return{...q,lv,g:g%P5.length}}const arr=G[lv];if(g==null)g=R(0,arr.length-1);return{...arr[g](),lv,g}}
+
+/* ---------- estado e persistência ---------- */
+const KEY='cmc-fracoes-v1-'+(window.FAM_CODE||'sem');
+const COLORS=['#13294b','#c8102e'];
+function newProf(i){return{id:'p'+(i+1),name:'Saltador '+(i+1),color:COLORS[i],pts:0,unl:1,hist:{},err:[],days:{},streak:0,last:'',ses:0,p5:{},amigo:null,ene:0,seen:{},updatedAt:0}}
+const fix=(p,i)=>({...newProf(i),...p,seen:p.seen||{},pw:p.pw||{},mir:p.mir||{c:50,n:0,caught:0,falhas:0},esc:p.esc||0});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.profiles)S={profiles:{p1:newProf(0),p2:newProf(1)},pin:'',active:null,pinAt:0};
+S.profiles.p1=fix(S.profiles.p1||{},0);S.profiles.p2=fix(S.profiles.p2||{},1);
+const saveLocal=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- nuvem: Firebase Firestore pela API REST (funciona no Safari 15) ---------- */
+const FB_PROJECT='saltadores';
+function famCode(){return window.FAM_CODE||''}
+function makeDB(){const fam=famCode();if(!FB_PROJECT||!fam)return null;
+  const base='https://firestore.googleapis.com/v1/projects/'+FB_PROJECT+'/databases/(default)/documents/familias/'+fam+'/';
+  const tm=(u,o)=>{const c=new AbortController();const t=setTimeout(()=>c.abort(),12000);return fetch(u,Object.assign({cache:'no-store',signal:c.signal},o||{})).finally(()=>clearTimeout(t))};
+  const val=d=>{try{return JSON.parse(d.fields.json.stringValue)}catch(e){return null}};
+  return{
+    doc:path=>({
+      get:async()=>{const r=await tm(base+path);if(r.status===404)return{exists:false,data:()=>null};if(!r.ok)throw new Error('http '+r.status);const d=await r.json();const v=val(d);return{exists:true,data:()=>v}},
+      set:async obj=>{const r=await tm(base+path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(obj)}}})});if(!r.ok)throw new Error('http '+r.status)}
+    }),
+    collection:name=>({get:async()=>{const r=await tm(base+name+'?pageSize=50');if(!r.ok)throw new Error('http '+r.status);const j=await r.json();
+      return{docs:(j.documents||[]).map(d=>{const id=d.name.split('/').pop();const v=val(d);return{id,data:()=>v}})}}})
+  }}
+let DB=null,dirty=new Set(),flushing=false,cfgDirty=false;
+function touch(p){p.updatedAt=Date.now();saveLocal();dirty.add(p.id);setTimeout(flush,1500)}
+async function flush(){if(!DB||flushing)return;flushing=true;try{for(const id of [...dirty]){dirty.delete(id);const p=S.profiles[id];if(p)await DB.doc('perfis/'+id).set(JSON.parse(JSON.stringify(p)))}
+  if(cfgDirty){cfgDirty=false;await DB.doc('config/geral').set({pin:S.pin,updatedAt:S.pinAt})}setSync('Salvo na nuvem')}catch(e){setSync('Salvo neste aparelho')}flushing=false;if(dirty.size)setTimeout(flush,1500)}
+const setSync=t=>{$('#sync').textContent=t};
+let cfgReady=false;const cfgDone=()=>{if(!cfgReady){cfgReady=true;if(view==='pais'&&!pinOk)render()}};setTimeout(cfgDone,6000);
+async function pullCloud(){const db=DB;if(!db)return;
+
+  try{const c=await db.doc('config/geral').get();if(c.exists){const v=c.data()||{};if((v.updatedAt||0)>(S.pinAt||0)){S.pin=String(v.pin||'');S.pinAt=v.updatedAt;saveLocal()}}}catch(e){}
+  
+  try{const t=setTimeout(()=>setSync('Salvo neste aparelho'),10000);const snap=await db.collection('perfis').get();clearTimeout(t);
+  for(const d of snap.docs){const r=d.data();if(!r||!S.profiles[d.id])continue;if((r.updatedAt||0)>(S.profiles[d.id].updatedAt||0))S.profiles[d.id]=fix(JSON.parse(JSON.stringify(r)),d.id==='p2'?1:0)}
+  saveLocal();setSync('Salvo na nuvem');if(['home','who','mapa'].includes(view))render()}catch(e){setSync('Salvo neste aparelho')}}
+(async()=>{await 0;DB=makeDB();if(!DB){cfgDone();setSync(famCode()?'Salvo neste aparelho':'Sem código da família: salvo só neste aparelho');return}await pullCloud();cfgDone()})();
+let lastPull=Date.now();function maybePull(){if(document.visibilityState==='hidden'||!DB)return;if(!['home','who','mapa'].includes(view))return;if(Date.now()-lastPull<20000)return;lastPull=Date.now();if(dirty.size){flush();return}pullCloud()}
+document.addEventListener('visibilitychange',maybePull);window.addEventListener('pageshow',maybePull);window.addEventListener('focus',maybePull);
+
+const P=()=>S.profiles[S.active];
+function lvStats(p,lv){const h=(p.hist[lv]||[]);const last=h.slice(-10);const clean=last.filter(x=>x.ok&&!x.h).length;const days=new Set(last.map(x=>x.d)).size;return{n:h.length,last:last.length,clean,days,ready:last.length>=10&&clean>=8&&days>=2}}
+function rank(p){const t=[0,40,100,200,350,550,800,1100];const nm=['Recruta','Soldado','Cabo','3º Sargento','2º Sargento','1º Sargento','Subtenente','Aspirante'];let i=0;while(i<t.length-1&&p.pts>=t[i+1])i++;return{nm:nm[i],next:t[i+1]||null,cur:t[i]}}
+
+
+/* ---------- história: personagens em bonecos de palito ---------- */
+const st='fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
+const CH={
+ kid:c=>`<svg viewBox="0 0 100 120"><path d="M50 40 L30 95 L70 95 Z" fill="${c}" opacity=".85"/><circle cx="50" cy="22" r="12" ${st}/><path d="M50 34 V78 M50 48 L30 62 M50 48 L70 62 M50 78 L36 108 M50 78 L64 108" ${st}/></svg>`,
+ bolota:()=>`<svg viewBox="0 0 120 120"><ellipse cx="68" cy="72" rx="38" ry="26" ${st}/><path d="M44 66 h48 M44 80 h48" stroke="#c8102e" stroke-width="2" opacity=".7"/><circle cx="32" cy="52" r="18" ${st}/><path d="M18 58 C8 72 10 92 22 98" ${st}/><circle cx="28" cy="48" r="2" fill="currentColor"/><path d="M20 38 L36 14 L46 36 Z" fill="#13294b" stroke="currentColor" stroke-width="2"/><circle cx="36" cy="12" r="5" fill="#e0a516"/><path d="M48 96 v18 M62 98 v16 M80 98 v16 M94 94 v20" ${st}/></svg>`,
+ quase:()=>`<svg viewBox="0 0 100 120"><rect x="36" y="2" width="28" height="16" fill="currentColor"/><path d="M28 18 h44" ${st}/><circle cx="50" cy="30" r="12" ${st}/><path d="M38 28 h24" stroke="#c8102e" stroke-width="5"/><path d="M50 42 V80 M50 54 L28 44 M50 54 L72 66 M50 80 L36 110 M50 80 L64 110" ${st}/><path d="M40 70 L60 70 L56 92 L44 92 Z" fill="#c8102e" opacity=".8"/></svg>`,
+ robo:()=>`<svg viewBox="0 0 100 120"><path d="M50 8 V20" ${st}/><circle cx="50" cy="6" r="4" fill="#e0a516"/><rect x="32" y="20" width="36" height="28" rx="4" ${st}/><circle cx="43" cy="33" r="3" fill="currentColor"/><circle cx="57" cy="33" r="3" fill="currentColor"/><rect x="36" y="52" width="28" height="34" rx="3" ${st}/><path d="M36 60 L22 74 M64 60 L78 74 M42 86 V108 M58 86 V108" ${st}/></svg>`,
+ dragao:()=>`<svg viewBox="0 0 100 120"><path d="M30 40 L50 14 L70 40 Z" ${st}/><path d="M42 20 l-4 -10 M58 20 l4 -10" ${st}/><circle cx="46" cy="32" r="2.5" fill="currentColor"/><circle cx="56" cy="32" r="2.5" fill="currentColor"/><ellipse cx="50" cy="72" rx="20" ry="28" ${st}/><path d="M68 84 C86 90 90 74 84 66" ${st}/><path d="M32 60 L14 48 L26 72" fill="#c8102e" opacity=".6" stroke="currentColor" stroke-width="2"/><path d="M42 98 V112 M58 98 V112" ${st}/></svg>`,
+ polvo:()=>`<svg viewBox="0 0 100 120"><circle cx="50" cy="40" r="26" ${st}/><circle cx="41" cy="38" r="3" fill="currentColor"/><circle cx="59" cy="38" r="3" fill="currentColor"/><path d="M42 50 q8 6 16 0" ${st}/><path d="M30 60 q-8 20 2 40 M42 64 q-4 22 4 44 M58 64 q4 22 -4 44 M70 60 q8 20 -2 40" ${st}/></svg>`,
+ pinguim:()=>`<svg viewBox="0 0 100 120"><ellipse cx="50" cy="66" rx="26" ry="40" ${st}/><ellipse cx="50" cy="74" rx="14" ry="26" fill="#e0a516" opacity=".35"/><circle cx="42" cy="44" r="3" fill="currentColor"/><circle cx="58" cy="44" r="3" fill="currentColor"/><path d="M44 52 L50 60 L56 52 Z" fill="#e0a516" stroke="currentColor" stroke-width="2"/><path d="M24 64 L12 84 M76 64 L88 84 M40 106 h-8 M60 106 h8" ${st}/></svg>`
+};
+const AMIGOS={robo:'Robô Parafuso',dragao:'Dragão Pipoca',polvo:'Polvo Bolha',pinguim:'Pinguim Gelinho'};
+const AMIGOD={robo:'Calcula tudo, mas morre de medo de pombo.',dragao:'Solta fogo quando acerta. Às vezes queima a pipoca.',polvo:'Tem 8 braços para segurar 8 lápis.',pinguim:'Escorrega de barriga em qualquer problema.'};
+const PODERES=[[0,'Filhote'],[10,'Faísca'],[25,'Escudo anti-truque'],[45,'Lupa de detetive'],[70,'Turbo'],[100,'Salto duplo']];
+const poder=p=>{let i=0;while(i<PODERES.length-1&&p.ene>=PODERES[i+1][0])i++;return{i,nm:PODERES[i][1],next:PODERES[i+1]?PODERES[i+1][0]:null}};
+const PARTES=['a Lona','os Trapézios','o Picadeiro','o Canhão Humano','o Grande Espetáculo'];
+const VILOES=['Meio-a-Meio','Divide-Só-Em-Cima','Quase-Soma','Esquece-o-Resto','Doutor Quase'];
+/* roteiro: cada fala = [personagem, texto]. Personagens: kid, amigo, bolota, quase, nar */
+function roteiro(p,kind,lv){const A=AMIGOS[p.amigo]||'Amigo',K=p.name;
+ if(kind==='multi')return[['nar','O Multiverso tem um monte de mundos. Em todos eles, a matemática segura as coisas no lugar.'],['quase','Hahaha! Eu sou o Doutor Quase. Minha gangue vai bagunçar a matemática de todos os mundos. Quase certo é o meu tipo de certo!'],['amigo',`${K}, você é um Saltador: consegue pular de um mundo para outro. Mas só salta quem DOMINA a matemática do mundo onde está.`],['kid','E onde a gente começa?'],['amigo','No Mundo do Circo. Pega o caderno: lá a gente pensa no papel.']];
+ if(kind==='intro'){const I=[
+  [['bolota','Socorro! Sou o Bolota, dono do circo. Sim, de pijama: a Gangue me acordou no meio da noite!'],['quase','Meu capanga Meio-a-Meio cortou a lona em 2 pedaços: um gigante e um nanico. Cada um é metade. Hahaha!'],['amigo','Isso não é metade nem aqui nem na China. Fração só existe com partes IGUAIS.'],['bolota','Então me ajudem a contar direito as partes da lona, por favor!']],
+  [['bolota','A lona voltou! Agora os trapézios: os números deles estão enormes e ninguém consegue se segurar.'],['quase','O Divide-Só-Em-Cima simplificou 6/8 e achou 3/8. Dividiu só o de cima. Genial, né?'],['amigo','Genial nada! O que você faz em cima, faz embaixo. 6/8 vira 3/4.'],['kid','Vamos simplificar esses trapézios.']],
+  [['bolota','O picadeiro está torto! A Quase-Soma montou o chão juntando pedaços de tamanhos diferentes.'],['quase','1/2 + 1/3 = 2/5. Somei em cima, somei embaixo. Facinho!'],['amigo','Não dá para somar meia pizza com um terço de pizza sem cortar em pedaços do mesmo tamanho. Primeiro o mmc!'],['bolota','Meu picadeiro conta com vocês.']],
+  [['bolota','O canhão humano! A Esquece-o-Resto mexeu na pólvora e agora o palhaço cai sempre no lugar errado.'],['quase','Gastei 1/3 e depois 1/4 do que sobrou... ah, eu faço 1/4 do total, dá na mesma.'],['amigo','NÃO dá na mesma! “Do que sobrou” muda o todo. Vamos fazer etapa por etapa.'],['kid','Uma conta de cada vez. Anotado.']],
+  [['bolota','Hoje é o Grande Espetáculo! Mas o próprio Doutor Quase está na plateia...'],['quase','Trouxe questões de PROVA! Cheias de informação. Aposto que você usa o número errado.'],['amigo','Na prova a gente lê tudo, separa o que importa e resolve por etapas. Sem pressa.'],['bolota','Se der certo, o circo inteiro é seu fã para sempre!']]];return I[lv-1]}
+ if(kind==='sessao'){const pool=[
+  [['amigo',`Bora, ${K}! Caderno aberto, data no topo.`],['bolota','Primeiro um exemplo. Olha com calma, que o Doutor Quase adora gente apressada.']],
+  [['quase',`Voltou, ${K}? Hoje você vai errar pelo menos uma. Hahaha!`],['amigo','Errar faz parte. O que não vale é chutar. Conta no papel!']],
+  [['bolota','Trouxe café... digo, chocolate quente. Vamos treinar?'],['amigo','Cada acerto sem dica me deixa mais forte. Com dica eu só fico... feliz.']],
+  [['amigo','Lembra: a pressa é amiga da Gangue do Quase.'],['kid','Então hoje eu vou devagar e certo.']]];return pool[(p.ses+lv)%pool.length]}
+ if(kind==='fim'){return lvStats(p,lv).ready?[['bolota',`Você está pronto para recuperar ${PARTES[lv-1]}!`],['amigo','Agora mostra o caderno para o responsável. É ele quem libera a próxima parte.']]:[['bolota',`Mais um pedaço d${PARTES[lv-1].startsWith('a ')?'a':'o'} ${PARTES[lv-1].slice(2)} no lugar. Amanhã tem mais!`],['amigo','A Gangue do Quase odeia quem treina todo dia. Até amanhã, Saltador.']]}
+ if(kind==='parte'){return[['bolota',`VIVA! ${PARTES[lv-1].replace(/^./,c=>c.toUpperCase())} voltou a funcionar!`],['quase',lv<5?`Grrr... o ${VILOES[lv-1]} perdeu. Mas a próxima parte é mais difícil!`:'NÃO! Meu plano no Circo falhou... mas o Multiverso é grande!'],['amigo',lv<5?'Próxima missão desbloqueada!':'Você dominou o Circo! O salto para outro mundo vem aí.']]}
+ return[]}
+function charSvg(p,k){return k==='kid'?kidP(p):k==='amigo'?CH[p.amigo||'robo']():k==='bolota'?CH.bolota():k==='quase'?CH.quase():''}
+function nomeDe(p,k){return{kid:p.name,amigo:AMIGOS[p.amigo]||'Amigo',bolota:'Bolota',quase:'Doutor Quase',nar:'Narrador'}[k]}
+
+
+/* ---------- PODERES: pré-requisitos de anos anteriores ---------- */
+const PW={
+ tab:{nm:'Tabuada',dica:'Travou? Use uma conta que você sabe: 7 × 8 = 7 × 4 = 28, dobrado = 56.',g:()=>{const a=R(3,10),b=R(3,10);return{t:`${a} × ${b}`,a:[a*b,1]}}},
+ adsub:{nm:'Mais e menos',dica:'Arme a conta: unidade embaixo de unidade. No “menos”, empreste da casa ao lado.',g:()=>{if(Math.random()<.5){const a=R(105,899),b=R(105,899);return{t:`${a} + ${b}`,a:[a+b,1]}}const a=R(300,999),b=R(101,a-50);return{t:`${a} − ${b}`,a:[a-b,1]}}},
+ mult:{nm:'Multiplicação armada',dica:'Multiplique cada algarismo e não esqueça o “vai um”.',g:()=>{const a=Math.random()<.5?R(13,99):R(101,399),b=R(3,9);return{t:`${a} × ${b}`,a:[a*b,1]}}},
+ div:{nm:'Divisão com resto',dica:'Quociente × divisor + resto = dividendo. O resto é sempre menor que o divisor.',g:()=>{const d=R(3,9),q=R(12,60),r=R(0,d-1),D=d*q+r;return Math.random()<.5?{t:`${D} ÷ ${d}: qual é o <b>quociente</b>?`,a:[q,1]}:{t:`${D} ÷ ${d}: qual é o <b>resto</b>?`,a:[r,1]}}},
+ mdc:{nm:'Divisores e mdc',dica:'mdc é o MAIOR número que divide os dois. Liste os divisores do menor e teste no maior.',g:()=>{const g=pick([2,3,4,5,6,7,8,9]);let x,y;do{x=R(2,7);y=R(2,7)}while(x===y||gcd(x,y)!==1);return{t:`mdc(${g*x}, ${g*y})`,a:[g,1]}}},
+ mmc:{nm:'Múltiplos e mmc',dica:'mmc é o MENOR número que está na tabuada dos dois. Escreva a tabuada do maior até achar.',g:()=>{let a,b;do{a=R(2,12);b=R(2,12)}while(a===b||lcm(a,b)>72);return{t:`mmc(${a}, ${b})`,a:[lcm(a,b),1]}}},
+ dec:{nm:'Contas com vírgula',dica:'Vírgula embaixo de vírgula. Complete com zeros: 2,5 = 2,50.',g:()=>{const k=pick([0,1,2]);if(k===0){const a=R(105,899),b=R(105,899);return{t:`${num((a/100).toFixed(2))} + ${num((b/100).toFixed(2))}`,a:red([a+b,100])}}if(k===1){const a=R(300,999),b=R(105,a-20);return{t:`${num((a/100).toFixed(2))} − ${num((b/100).toFixed(2))}`,a:red([a-b,100])}}const c=pick([10,25,50,75,5,15]),n=R(3,12);return{t:`${num((c/100).toFixed(2))} × ${n}`,a:red([c*n,100])}}}
+};
+const LVPW={1:['tab','div'],2:['tab','mdc'],3:['mmc','tab','div'],4:['div','adsub','tab'],5:['adsub','mult','div','dec']};
+/* etapas que são SÓ conta básica (o raciocínio de frações já foi feito na etapa anterior): erro aqui aponta para o poder */
+const PWSTEP={4:[[null,'adsub',null,'adsub'],[null,null,'tab'],[null,null]],
+ 5:[[null,null,'tab'],[null,null,null,null,'adsub'],['dec',null,'adsub',null],[null,null,null,'tab'],[null,null]]};
+const dDiff=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
+function eff(p,k){const w=p.pw[k];if(!w||w.c==null)return null;return Math.max(0,w.c-2*Math.max(0,dDiff(w.last||today(),today())))}
+function charge(p,k,delta,set){const w=p.pw[k]||(p.pw[k]={c:null,last:'',sus:0,n:0,ok:0});const base=eff(p,k);w.c=Math.max(0,Math.min(100,set!=null?set:(base==null?50:base)+delta));w.last=today()}
+const batt=c=>`<span style="display:inline-flex;align-items:center;gap:4px;white-space:nowrap"><svg width="34" height="16" viewBox="0 0 34 16" aria-hidden="true"><rect x="1" y="1" width="28" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><rect x="30" y="5" width="3" height="6" fill="currentColor"/><rect x="3" y="3" width="${c==null?0:Math.round(24*c/100)}" height="10" rx="1.5" fill="${c==null?'none':c<50?'#c8102e':c<70?'#e0a516':'#11804a'}"/></svg><b style="font-size:13px">${c==null?'?':c+'%'}</b></span>`;
+
+/* ---------- PODERES VISÍVEIS: braceletes, medalhão do Espelho e capa ---------- */
+const GEM={tab:['#2f6fe0','×'],adsub:['#18a058','±'],mult:['#f07c1a','×'],div:['#8a4fd8','÷'],mdc:['#0fa3a3','D'],mmc:['#e0447c','M'],dec:['#d9a400',',']};
+const PULSO_E=['tab','adsub','mult','div'],PULSO_D=['mdc','mmc','dec'];
+const GEMNM={tab:'Tabuada',adsub:'Mais e menos',mult:'Multiplicação',div:'Divisão',mdc:'mdc',mmc:'mmc',dec:'Vírgula'};
+function nCarregados(p){return Object.keys(PW).filter(k=>{const c=eff(p,k);return c!=null&&c>=70}).length}
+function capaDe(p){const n=nCarregados(p);return n>=7?{nm:'Capa de Ouro',cor:'#e0a516',borda:'#fff2b8',prox:null}:n>=5?{nm:'Capa de Prata',cor:'#9aa8bd',borda:'#eef2f8',prox:[7,'de Ouro']}:n>=3?{nm:'Capa de Bronze',cor:'#b4693a',borda:'#e8b48c',prox:[5,'de Prata']}:{nm:'Sem capa',cor:null,prox:[3,'de Bronze']}}
+/* pedra no bracelete: cheia e brilhando (carregado), meio apagada, rachada (fraco) ou só o encaixe vazio (não testado) */
+function gemSvg(k,c,sz){const [cor,sb]=GEM[k];const r=15;const hex='M20 3 L34 11 V29 L20 37 L6 29 V11 Z';
+ if(c==null)return`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true"><path d="${hex}" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 3" opacity=".5"/><text x="20" y="26" text-anchor="middle" font-size="16" font-weight="800" fill="currentColor" opacity=".45">?</text></svg>`;
+ const op=c>=70?1:c>=50?.6:.3;
+ return`<svg width="${sz}" height="${sz}" viewBox="0 0 40 40" aria-hidden="true" style="overflow:visible">${c>=70?`<path d="${hex}" fill="${cor}" opacity=".35" transform="translate(20 20) scale(1.28) translate(-20 -20)"/>`:''}<path d="${hex}" fill="${cor}" fill-opacity="${op}" stroke="${cor}" stroke-width="2"/><path d="M20 3 L34 11 L20 19 L6 11 Z" fill="#fff" opacity="${c>=70?.35:.15}"/>${c<50?'<path d="M14 6 L19 17 L15 23 L21 34" fill="none" stroke="#0b1628" stroke-width="2.2" stroke-linecap="round"/>':''}<g opacity="${c>=50?1:.7}">${symSvg(k)}</g></svg>`}
+function symSvg(k){const L='stroke="#fff" stroke-width="3.6" stroke-linecap="round" fill="none"';
+ if(k==='tab')return`<path d="M14 14 L26 26 M26 14 L14 26" ${L}/>`;
+ if(k==='mult')return`<path d="M15 12 L25 22 M25 12 L15 22 M12 28 H28" ${L}/>`;
+ if(k==='adsub')return`<path d="M20 11 V23 M14 17 H26 M14 29 H26" ${L}/>`;
+ if(k==='div')return`<path d="M13 20 H27" ${L}/><circle cx="20" cy="13" r="2.6" fill="#fff"/><circle cx="20" cy="27" r="2.6" fill="#fff"/>`;
+ if(k==='dec')return`<circle cx="20" cy="19" r="3.6" fill="#fff"/><path d="M23 19 Q23 27 17 30" ${L}/>`;
+ return`<text x="20" y="27.5" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-size="19" font-weight="900" fill="#fff">${k==='mdc'?'D':'M'}</text>`}
+/* o Saltador desenhado com capa, braceletes nos dois pulsos e medalhão do Espelho no peito */
+function kidP(p){const cp=capaDe(p);const g=(k,x,y)=>{const c=eff(p,k);const [cor]=GEM[k];return c==null?`<circle cx="${x}" cy="${y}" r="2.6" fill="none" stroke="currentColor" stroke-width="1" opacity=".5"/>`:`<circle cx="${x}" cy="${y}" r="${c>=70?3.4:2.8}" fill="${cor}" opacity="${c>=70?1:c>=50?.6:.3}"/>`};
+ const mc=(p.mir&&p.mir.c)||0;
+ return`<svg viewBox="0 0 100 120">${cp.cor?`<path d="M42 37 L58 37 L82 104 Q50 112 18 104 Z" fill="${cp.cor}" stroke="${cp.borda}" stroke-width="2"/>`:''}<path d="M50 40 L30 95 L70 95 Z" fill="${p.color}" opacity=".85"/><circle cx="50" cy="22" r="12" ${st}/><path d="M50 34 V78 M50 48 L30 62 M50 48 L70 62 M50 78 L36 108 M50 78 L64 108" ${st}/>`
+ +`<g transform="rotate(-35 31 61)"><rect x="22" y="57.5" width="19" height="7" rx="3.5" fill="#13294b" stroke="#e0a516" stroke-width="1.2"/>${PULSO_E.map((k,i)=>g(k,24.5+i*4.7,61)).join('')}</g>`
+ +`<g transform="rotate(35 69 61)"><rect x="61" y="57.5" width="16" height="7" rx="3.5" fill="#13294b" stroke="#e0a516" stroke-width="1.2"/>${PULSO_D.map((k,i)=>g(k,64+i*5,61)).join('')}</g>`
+ +`${mc>=70?'<circle cx="50" cy="55" r="8" fill="#cfe6ff" opacity=".45"/>':''}<circle cx="50" cy="55" r="5" fill="${mc>=70?'#eef6ff':mc>=50?'#b8c4d6':'#6b7686'}" stroke="currentColor" stroke-width="1.5"/><path d="M48 53 L51 52" stroke="#fff" stroke-width="1.4" stroke-linecap="round"/></svg>`}
+/* painel grande dos braceletes, para o mapa */
+function painelPoderes(p){const cp=capaDe(p);const n=nCarregados(p);const fr=k=>{const c=eff(p,k);return`<div style="display:flex;flex-direction:column;align-items:center;width:58px">${gemSvg(k,c,38)}<span style="font-size:11px;font-weight:800;line-height:1.1;text-align:center;margin-top:3px">${GEMNM[k]}</span><span class="mut" style="font-size:11px">${c==null?'?':c+'%'}</span></div>`};
+ return`<div style="display:flex;gap:10px;align-items:center"><div style="flex:0 0 auto;width:112px">${kidP(p).replace('<svg','<svg width="112" height="134"')}</div><div style="flex:1"><h3 style="font-size:22px">Braceletes de Poderes</h3><div class="mut" style="font-size:14px"><b style="color:var(--ink)">${cp.nm}</b> · ${n} de 7 pedras brilhando${cp.prox?`. Com ${cp.prox[0]} brilhando você ganha a capa ${cp.prox[1]}.`:'. Mestre dos poderes!'}</div></div></div>
+ <div style="font-size:12px;font-weight:800;margin:10px 0 4px">Pulso esquerdo: contas</div><div style="display:flex;justify-content:space-between">${PULSO_E.map(fr).join('')}</div>
+ <div style="font-size:12px;font-weight:800;margin:10px 0 4px">Pulso direito: números</div><div style="display:flex;justify-content:flex-start;gap:12px">${PULSO_D.map(fr).join('')}</div>
+ <div class="mut" style="font-size:13px;margin-top:8px">Pedra brilhando = carregada. Apagada ou rachada = treine na Sala. Pedras perdem brilho a cada dia sem treino.</div>`}
+const pwStatus=c=>c==null?'não testado':c<50?'fraco':c<70?'precisa recarregar':'carregado';
+
+/* ---------- vistas ---------- */
+let view='who',ses=null;
+const app=$('#app');
+function render(){const p=P();const who=$('#who');who.hidden=!p;if(p){who.textContent=p.name+' · trocar'}
+  ({who:vWho,amigo:vAmigo,cena:vCena,mapa:vMapa,home:vHome,ex:vEx,q:vQ,end:vEnd,aula:vAula,pais:vPais,aviso:vAviso,pq:vPq,dreno:vDreno,pfim:vPfim,sala:vSala}[view]||vWho)();window.scrollTo(0,0)}
+$('#who').onclick=()=>{view='who';ses=null;render()};
+
+function vWho(){if(!famCode()){app.innerHTML=`<h2 style='font-size:30px;margin:6px 0 8px'>Falta o link da família</h2><p>Este app guarda o progresso de cada família separado. Abra o link que você recebeu (ele termina com <b>?f=</b> e um código) e depois adicione à Tela de Início.</p>`;return}app.innerHTML=`<h2 style="font-size:34px;margin:6px 0 4px">Quem vai saltar hoje?</h2><p class="mut">Sessão de cerca de 20 minutos. Separe o caderno e um lápis.</p>
+ <div class="prof">${Object.values(S.profiles).map(p=>`<button class="p" data-id="${p.id}"><div style="display:flex;justify-content:center;height:84px">${kidP(p).replace('<svg','<svg width="60" height="72"')}${p.amigo?CH[p.amigo]().replace('<svg','<svg width="60" height="72"'):''}</div><b>${esc(p.name)}</b><div class="mut">${p.amigo?esc(AMIGOS[p.amigo]):'Ainda sem amigo'} · ${p.streak} dia(s) seguidos</div></button>`).join('')}</div>
+ <div style="margin-top:16px"><button class="btn ghost" id="toPais">Área do responsável</button></div>`;
+ app.querySelectorAll('button.p').forEach(b=>b.onclick=()=>{S.active=b.dataset.id;saveLocal();const p=P();
+  if(!p.amigo){view='amigo';render()}else if(!p.seen.multi)cenaGo('multi',0,()=>{P().seen.multi=1;touch(P());view='mapa';render()});else{view='mapa';render()}});
+ $('#toPais').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render()}}
+
+function vAmigo(){const p=P();app.innerHTML=`<h2 style="font-size:32px;margin:6px 0 4px">Escolha seu amigo de viagem</h2><p class="mut">Ele salta com você pelos mundos e fica mais forte a cada acerto <b>sem dica</b>. Cada Saltador tem o seu.</p>
+ <div class="pals">${Object.keys(AMIGOS).map(k=>`<button data-a="${k}">${CH[k]()}<br><b>${AMIGOS[k]}</b><div class="mut">${AMIGOD[k]}</div></button>`).join('')}</div>`;
+ app.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{p.amigo=b.dataset.a;touch(p);cenaGo('multi',0,()=>{P().seen.multi=1;touch(P());view='mapa';render()})})}
+
+let cena=null;
+function cenaGo(kind,lv,next){const p=P();cena={lines:roteiro(p,kind,lv),i:0,next,kind,lv};view='cena';render()}
+function vCena(){const p=P();const L=cena.lines;const cur=L[cena.i][0];const who=[...new Set(L.map(x=>x[0]).filter(k=>k!=='nar'))];
+ const tit={multi:'O Multiverso',intro:'Mundo do Circo · '+(PARTES[cena.lv-1]||''),sessao:'Antes de começar',fim:'Fim da missão',parte:'Parte recuperada!'}[cena.kind];
+ app.innerHTML=`<div class="note">História</div><h2 style="font-size:30px;margin-bottom:10px">${tit}</h2>
+ <div class="scene">${who.map(k=>`<div class="ch ${k===cur?'on':''}">${charSvg(p,k)}<span>${esc(nomeDe(p,k))}</span></div>`).join('')}</div>
+ <div class="lines">${L.map((x,i)=>`<p class="${i>cena.i?'hid':''} ${x[0]==='quase'?'vil':''}"><b>${esc(nomeDe(p,x[0]))}:</b> ${x[1]}</p>`).join('')}</div>
+ <button class="btn" id="cn">${cena.i<L.length-1?'Continuar':'Vamos lá'}</button>${cena.i<L.length-1?'<button class="lnk" id="pl" style="width:100%">Pular história</button>':''}`;
+ $('#cn').onclick=()=>{if(cena.i<L.length-1){cena.i++;vCena()}else{const n=cena.next;cena=null;n()}};const pl=$('#pl');if(pl)pl.onclick=()=>{const n=cena.next;cena=null;n()}}
+
+function worldIcon(kind){if(kind==='circo')return`<svg viewBox="0 0 76 76"><path d="M8 66 L38 12 L68 66 Z" fill="#c8102e" opacity=".85"/><path d="M38 12 L30 66 M38 12 L46 66" stroke="#fff" stroke-width="3"/><path d="M38 12 V4 L50 8 L38 12" fill="#e0a516"/><path d="M4 66 H72" ${st}/></svg>`;
+ if(kind==='det')return`<svg viewBox="0 0 76 76"><path d="M30 70 V30 L22 10 M30 30 L40 26" ${st}/><circle cx="44" cy="22" r="10" ${st}/><circle cx="40" cy="21" r="4" ${st}/><circle cx="50" cy="21" r="4" ${st}/><path d="M24 70 L30 50 L36 70" ${st}/></svg>`;
+ return`<svg viewBox="0 0 76 76"><path d="M24 30 C24 14 52 14 52 30 Z" fill="#e0a516" stroke="currentColor" stroke-width="2"/><path d="M30 16 C28 4 26 2 24 2 M46 16 C48 4 50 2 52 2" ${st}/><circle cx="38" cy="40" r="12" ${st}/><path d="M38 52 V64 M30 72 L38 64 L46 72" ${st}/></svg>`}
+function vMapa(){const p=P();const pw=poder(p);const parts=Math.min(5,p.unl-1)+(lvStats(p,5).ready?1:0);
+ app.innerHTML=`<div class="card pop"><div class="hd"><div style="display:flex;gap:8px;align-items:center">${CH[p.amigo]().replace('<svg','<svg width="64" height="76"')}<div><b style="font-size:18px">${esc(AMIGOS[p.amigo])}</b><div class="mut">Poder: <b>${pw.nm}</b></div></div></div><div style="text-align:right"><div class="big">${p.streak}</div><div class="mut">dia(s) seguidos</div></div></div>
+ ${pw.next?`<div class="mut">Energia ${p.ene} · faltam ${pw.next-p.ene} acertos sem dica para o próximo poder</div><div class="bar"><i style="width:${Math.round((p.ene-PODERES[pw.i][0])/(pw.next-PODERES[pw.i][0])*100)}%"></i></div>`:'<div class="mut">Poder máximo!</div>'}
+ <div class="mut" style="margin-top:8px">${p.pts} pontos de dedicação · ${p.esc} escudo(s)</div>
+ <div class="hd" style="margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)"><div><b>Espelho da Verdade</b><div class="mut">O único poder que o Doutor Quase não copia. ${p.mir.caught} erro(s) desmascarado(s).</div></div>${batt(p.mir.c)}</div></div>
+ <button class="card" id="braco" style="display:block;width:100%;text-align:left;border:2px solid var(--gold);margin-bottom:12px;color:var(--ink)">${painelPoderes(p)}</button>
+ <button class="world" id="sala" style="margin-bottom:14px"><svg viewBox="0 0 76 76"><rect x="10" y="22" width="50" height="32" rx="6" fill="none" stroke="currentColor" stroke-width="3"/><rect x="62" y="31" width="6" height="14" fill="currentColor"/><path d="M38 26 L28 40 H38 L32 52 L46 36 H36 Z" fill="#e0a516"/></svg><div><h3>Sala de Treinamento</h3><div class="mut">Poderes do Saltador: ${Object.keys(PW).map(k=>eff(p,k)).filter(c=>c!=null&&c<50).length} fraco(s), ${Object.keys(PW).map(k=>eff(p,k)).filter(c=>c==null).length} não testado(s)</div></div></button>
+ <h2 style="font-size:28px;margin:6px 0 10px">Mapa do Multiverso</h2>
+ <div class="worlds">
+ <button class="world" id="circo">${worldIcon('circo')}<div><h3>Mundo do Circo</h3><div class="mut">Frações e porcentagem · com o elefante Bolota, de pijama</div><span class="tag go">${parts}/5 partes recuperadas</span></div></button>
+ <button class="world lock" disabled>${worldIcon('det')}<div><h3>Mundo dos Detetives</h3><div class="mut">Divisibilidade, restos e lógica · com a girafa de óculos</div><span class="tag">Trancado: domine o Circo para saltar</span></div></button>
+ <button class="world lock" disabled>${worldIcon('exp')}<div><h3>Mundo da Expedição</h3><div class="mut">Medidas e geometria · com o coelho de capacete</div><span class="tag">Trancado</span></div></button>
+ </div><button class="btn ghost" id="toPais2" style="margin-top:14px">Área do responsável</button><p class="mut" style="margin-top:12px">Em breve: fendas que misturam mundos e o confronto final com o Doutor Quase (simulado da prova).</p>`;
+ $('#toPais2').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render()};$('#sala').onclick=()=>{view='sala';render()};$('#braco').onclick=()=>{view='sala';render()};$('#circo').onclick=()=>{const done=p.unl-1,seen=p.seen.partes||0;if(done>seen){const lv=seen+1;cenaGo('parte',lv,()=>{P().seen.partes=lv;touch(P());view='home';render()})}else{view='home';render()}}}
+
+function insignia(n,state){const fill=state==='lock'?'none':state==='done'?'#11804a':state==='ready'?'#e0a516':'#c8102e';const tc=state==='lock'?'currentColor':'#fff';
+ return`<svg class="ins" viewBox="0 0 58 58" aria-hidden="true"><path d="M29 3 L52 12 V30 C52 43 41 52 29 56 C17 52 6 43 6 30 V12 Z" fill="${fill}" stroke="${state==='lock'?'currentColor':fill}" stroke-width="2.5" opacity="${state==='lock'?.45:1}"/><text x="29" y="38" text-anchor="middle" font-family="Saira Condensed" font-weight="800" font-size="24" fill="${tc}" opacity="${state==='lock'?.6:1}">${n}</text></svg>`}
+
+function vHome(){const p=P();const done=p.days[today()];const errN=p.err.length;
+ app.innerHTML=`<button class="lnk" id="vm">‹ Mapa do Multiverso</button><h2 style="font-size:32px;margin:0 0 4px">Mundo do Circo</h2>
+ <p class="mut" style="margin:0 0 12px">A Gangue do Quase bagunçou as frações do circo. Cada nível recupera uma parte.</p>
+ <button class="btn" id="go">${done?'Treinar mais um pouco':'Começar a missão de hoje'}</button>
+ <p class="mut" style="text-align:center;margin:8px 0 18px">${errN?`${Math.min(errN,2)} revisão(ões) de erro + `:''}aula com desenhos + exemplo resolvido + 5 questões do nível ${p.cur||p.unl}</p>
+ <div class="trail">${LV.map(L=>{const st=lvStats(p,L.n);const state=L.n>p.unl?'lock':L.n<p.unl?'done':st.ready?'ready':'go';const cur=(p.cur||p.unl)===L.n;
+  return`<div class="lvl">${insignia(L.n,state)}<div class="tx"><h3>${PARTES[L.n-1].replace(/^./,c=>c.toUpperCase())}</h3><div class="mut"><b>${L.nome}.</b> ${L.obj} Vilão: ${VILOES[L.n-1]}.</div>
+  ${state==='lock'?'<span class="tag">Bloqueado</span>':state==='done'?'<span class="tag done">Recuperado</span>':state==='ready'?'<span class="tag ready">Pronto: mostre o caderno ao responsável</span>':'<span class="tag go">Em missão</span>'}
+  ${state!=='lock'?`<div class="mut" style="margin-top:4px">Últimas ${st.last}: ${st.clean} certas sem dica${st.last?` · ${st.days} dia(s)`:''}</div><button class="lnk" data-aula="${L.n}" style="margin-right:14px">Ver a aula</button>${cur?'':`<button class="lnk" data-lv="${L.n}">Treinar este nível</button>`}`:''}</div></div>`}).join('')}</div>
+ <div class="card"><p class="mut" style="margin:0">Para recuperar uma parte: 8 de 10 certas <b>sem dica</b>, em pelo menos 2 dias diferentes. Depois o responsável confere o caderno e libera a próxima.</p></div>`;
+ $('#go').onclick=()=>start(p.cur||p.unl);$('#vm').onclick=()=>{view='mapa';render()};
+ app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{p.cur=+b.dataset.lv;touch(p);render()});
+ app.querySelectorAll('[data-aula]').forEach(b=>b.onclick=()=>{aulaRev={lv:+b.dataset.aula,txt:'Voltar ao circo',back:()=>{view='home';render()}};view='aula';render()})}
+
+function start(lv){const p=P();const list=[];
+ p.err.slice(0,2).forEach(e=>list.push({...gen(e.lv,e.lv===5?nextP5(p):e.g),rev:true}));
+ if(lv===5){const order=[...P5.keys()].sort((a,b)=>(p.p5[a]||0)-(p.p5[b]||0));order.forEach(i=>list.push(gen(5,i)))}
+ else for(let i=0;i<5;i++)list.push(gen(lv));
+ ses={lv,list,i:0,step:0,inp:'',hint:false,res:[],exStep:0,wrong:false,tries:0,pts:0,ene:0};const first=!p.seen['i'+lv];
+ cenaGo(first?'intro':'sessao',lv,()=>{if(first){const pp=P();pp.seen['i'+lv]=1;touch(pp)}view='aviso';render()})}
+
+/* ---------- aviso de poderes, teste relâmpago, sala de treinamento ---------- */
+let ps=null;
+function vAviso(){const p=P();const ks=LVPW[ses.lv];const need=ks.filter(k=>{const c=eff(p,k);return c==null||c<70});
+ app.innerHTML=`<div class="note">Antes da missão</div><h2 style="font-size:30px;margin-bottom:8px">Poderes que esta missão usa</h2>
+ <div class="card">${ks.map(k=>`<div class="hd" style="margin:0;padding:8px 0;border-bottom:1px solid var(--line)"><b>${PW[k].nm}</b>${batt(eff(p,k))}</div>`).join('')}</div>
+ ${need.length?`<div class="scene" style="min-height:120px"><div class="ch on">${CH.quase()}<span>Doutor Quase</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
+ <div class="lines"><p class="vil"><b>Doutor Quase:</b> Será que seus poderes estão mesmo carregados? Duvido!</p><p><b>${esc(AMIGOS[p.amigo])}:</b> Teste relâmpago: 3 contas no caderno. Acertou, entra na missão. Errou, a gente recarrega antes.</p></div>
+ <button class="btn" id="tr">Fazer o teste relâmpago</button>`:`<p class="mut">Todos carregados. Direto para a missão!</p><button class="btn" id="mi">Entrar na missão</button>`}`;
+ const tr=$('#tr');if(tr)tr.onclick=()=>{const order=[...need].sort((a,b)=>(eff(p,a)??-1)-(eff(p,b)??-1));const list=[0,1,2].map(i=>{const k=order[i%order.length];return{k,...PW[k].g()}});
+  ps={kind:'teste',list,i:0,inp:'',fb:'',bad:[],ok:0,after:()=>{view='ex';render()}};view='pq';render()};
+ const mi=$('#mi');if(mi)mi.onclick=()=>{view='ex';render()}}
+function trainGo(k,after){const list=Array.from({length:6},()=>({k,...PW[k].g()}));ps={kind:'treino',k,list,i:0,inp:'',fb:'',bad:[],ok:0,after};view='pq';render()}
+function vPq(){const p=P();const q=ps.list[ps.i];
+ app.innerHTML=`<div class="prog">${ps.list.map((x,i)=>`<i class="${i<ps.i?(x.ok?'d':'x'):''}"></i>`).join('')}</div>
+ <div class="note">${ps.kind==='teste'?'Teste relâmpago':'Sala de Treinamento · recarregando '+PW[ps.k].nm} · poder: <b>${PW[q.k].nm}</b></div>
+ ${ps.kind==='treino'&&ps.i===0?`<div class="fb" style="background:var(--navy2);margin:0 0 12px"><b>Lembrete:</b> ${PW[ps.k].dica}</div>`:''}
+ <div class="card pop" style="text-align:center"><div class="big" style="font-size:40px">${q.t}</div><div class="mut" style="margin-top:6px">Faça no caderno e digite o resultado.</div></div>
+ <div id="pans"></div>`;pAns()}
+function pAns(){const box=$('#pans');if(ps.fb){box.innerHTML=ps.fb;$('#pc').onclick=pNext;return}
+ box.innerHTML=`<div class="disp"><div class="v ${ps.inp?'':'e'}">${ps.inp?esc(ps.inp):'Resultado'}</div></div>
+ <div class="kp">${['7','8','9','⌫','4','5','6','/','1','2','3',',','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="ent" id="pok">Conferir</button></div>`;
+ box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')ps.inp=ps.inp.slice(0,-1);else if(ps.inp.length<9)ps.inp+=k;pAns()});$('#pok').onclick=pCheck}
+function pCheck(){const p=P();const q=ps.list[ps.i];const v=parse(ps.inp);if(!v){ps.inp='';const d=app.querySelector('#pans .v');if(d){d.textContent='Digite o resultado antes de conferir';d.classList.add('e')}return}const ok=v[0]*q.a[1]===q.a[0]*v[1];q.ok=ok;
+ const w=p.pw[q.k]||(p.pw[q.k]={c:null,last:'',sus:0,n:0,ok:0});w.n++;if(ok)w.ok++;
+ if(ps.kind==='teste'){if(ok){charge(p,q.k,0,Math.max(eff(p,q.k)??0,70)+15)}else{charge(p,q.k,0,Math.min(eff(p,q.k)??40,35));ps.bad.push(q.k)}}
+ else charge(p,q.k,ok?12:-6);
+ if(ok)ps.ok++;touch(p);
+ ps.fb=`<div class="fb ${ok?'ok':'bad'}">${ok?'Certo!':'Não. O resultado é <b>'+fmtA({v:q.a})+'</b>. Refaça no caderno para achar onde errou.'}</div><button class="btn" id="pc" style="margin-top:12px">Continuar</button>`;pAns()}
+function pNext(){const p=P();ps.fb='';ps.inp='';ps.i++;
+ if(ps.i<ps.list.length){vPq();return}
+ if(ps.kind==='teste'){if(!ps.bad.length){view='pfim';render();return}view='dreno';render();return}
+ if(ps.ok<5&&ps.list.length<10){ps.list.push({k:ps.k,...PW[ps.k].g()});vPq();return}
+ view='pfim';render()}
+function vDreno(){const p=P();const k=ps.bad[0];const after=ps.after;
+ app.innerHTML=`<div class="scene"><div class="ch on">${CH.quase()}<span>Doutor Quase</span></div><div class="ch on">${kidP(p)}<span>${esc(p.name)}</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
+ <div class="lines"><p class="vil"><b>Doutor Quase:</b> Hahaha! Drenei seu poder de <b>${PW[k].nm}</b>! Sem ele você não passa da missão.</p><p><b>${esc(AMIGOS[p.amigo])}:</b> Calma. Muitas vezes o problema não é a fração, é essa conta. Vamos recarregar na Sala de Treinamento: são poucas contas.</p></div>
+ <button class="btn" id="sala">Ir para a Sala de Treinamento</button>`;
+ $('#sala').onclick=()=>trainGo(k,after)}
+function vPfim(){const p=P();const after=ps.after;const k=ps.k;
+ app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 10px">${ps.kind==='teste'?'Poderes confirmados!':'Poder recarregado'}</h2>
+ <div class="card">${ps.kind==='teste'?[...new Set(ps.list.map(x=>x.k))].map(k=>`<div class="hd" style="margin:0;padding:6px 0"><b>${PW[k].nm}</b>${batt(eff(p,k))}</div>`).join(''):`<div class="hd" style="margin:0"><b>${PW[k].nm}</b>${batt(eff(p,k))}</div><p class="mut" style="margin:8px 0 0">${ps.ok} de ${ps.list.length} certas.${eff(p,k)<50?' Ainda está fraco: vamos voltar a ele nos próximos dias.':''}</p>`}</div>
+ <button class="btn" id="af">${ps.kind==='teste'||ses?'Entrar na missão':'Voltar'}</button>`;
+ $('#af').onclick=()=>{ps=null;after()}}
+function vSala(){const p=P();const all=Object.keys(PW);
+ app.innerHTML=`<button class="lnk" id="vm">‹ Mapa do Multiverso</button><h2 style="font-size:32px;margin:0 0 4px">Sala de Treinamento</h2>
+ <p class="mut" style="margin:0 0 12px">Seus poderes são as contas dos anos anteriores. Eles descarregam um pouco a cada dia sem uso. Recarregar leva uns 3 minutos.</p>
+ ${all.map(k=>{const c=eff(p,k);return`<div class="card" style="padding:14px"><div class="hd" style="margin:0"><div style="display:flex;gap:10px;align-items:center">${gemSvg(k,c,36)}<div><b style="font-size:17px">${PW[k].nm}</b><div class="mut">${pwStatus(c)}${(p.pw[k]&&p.pw[k].sus)?` · ${p.pw[k].sus} erro(s) na missão ligados a ele`:''}</div></div></div>${batt(c)}</div><button class="btn sec" data-k="${k}" style="margin-top:10px">Recarregar</button></div>`}).join('')}`;
+ $('#vm').onclick=()=>{view='mapa';render()};app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ses=null;trainGo(b.dataset.k,()=>{view='sala';render()})})}
+
+function nextP5(p){return[...P5.keys()].sort((a,b)=>(p.p5[a]||0)-(p.p5[b]||0))[0]}
+
+function vEx(){const p=P(),lv=ses.lv,A=AULA[lv],L=LV[lv-1];
+ if(ses.card==null){ses.exI=(p.ses||0)%A.ex.length;ses.card=p.seen['a'+lv]?A.cards.length:0;ses.exStep=0}
+ if(ses.card<A.cards.length){const c=A.cards[ses.card],last=ses.card===A.cards.length-1;
+  app.innerHTML=`<div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Entenda a ideia</h2>
+  <div class="prog">${A.cards.map((_,i)=>`<i class="${i<=ses.card?'d':''}"></i>`).join('')}</div>${cardHtml(c)}
+  <p class="mut">Ideia ${ses.card+1} de ${A.cards.length}. Olhe o desenho com calma antes de seguir.</p>
+  <button class="btn" id="nc">${last?'Ver o exemplo resolvido':'Próxima ideia'}</button>${ses.card>0?'<button class="btn sec" id="pc">Voltar uma ideia</button>':''}`;
+  $('#nc').onclick=()=>{if(last){p.seen['a'+lv]=1;touch(p)}ses.card++;vEx();window.scrollTo(0,0)};const pc=$('#pc');if(pc)pc.onclick=()=>{ses.card--;vEx();window.scrollTo(0,0)};return}
+ const E=A.ex[ses.exI%A.ex.length],s=E.s;
+ app.innerHTML=`<div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:10px">Exemplo resolvido</h2>
+ ${exHtml(E,ses.exStep)}
+ ${ses.exStep<s.length-1?'<button class="btn sec" id="nx">Mostrar o próximo passo</button><p class="mut" style="text-align:center">Antes de tocar, tente adivinhar o próximo passo.</p>':'<p class="mut">Copie este exemplo no caderno, com a data de hoje, <b>e desenhe a barra</b> como no exemplo. Depois comece as questões.</p><button class="btn" id="st">Começar as questões</button>'}
+ <details class="card" style="margin-top:14px"><summary class="lab">Rever as ideias deste nível (${A.cards.length})</summary>${A.cards.map(cardHtml).join('')}</details>`;
+ const nx=$('#nx');if(nx)nx.onclick=()=>{ses.exStep++;vEx();const c=app.querySelector('li.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center',behavior:'smooth'})};const st=$('#st');if(st)st.onclick=()=>{view='q';render()}}
+
+/* aula completa, para rever a qualquer momento */
+let aulaRev=null;
+function vAula(){const lv=aulaRev.lv,A=AULA[lv],L=LV[lv-1];
+ app.innerHTML=`<button class="lnk" id="bk">‹ ${aulaRev.txt}</button><div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Aula: ${PARTES[lv-1]}</h2><p class="mut" style="margin-top:0">${L.obj}</p>
+ ${A.cards.map(cardHtml).join('')}<h2 style="font-size:26px;margin:18px 0 10px">Exemplos resolvidos</h2>${A.ex.map(E=>exHtml(E,null)).join('')}
+ <button class="btn" id="bk2">${aulaRev.txt}</button>`;
+ $('#bk').onclick=aulaRev.back;$('#bk2').onclick=aulaRev.back}
+
+function vQ(){const q=ses.list[ses.i];const st=q.steps[ses.step];const total=ses.list.length;
+ const bars=ses.list.map((x,i)=>`<i class="${i<ses.i?(ses.res[i]==='ok'?'d':ses.res[i]==='h'?'c':'x'):''}"></i>`).join('');
+ app.innerHTML=`<div class="prog">${bars}</div>
+ <div class="note">${q.rev?'Revisão de um erro anterior · ':q.twin?'Questão gêmea (parecida com a que você errou) · ':''}No caderno: <b>${ddmm()} · Q${ses.i+1}</b></div>
+ <div class="card pop">${q.fonte?`<div class="mut" style="margin-bottom:6px">${q.fonte}</div>`:''}<div class="q">${q.t}</div>${q.fig?`<div class="fig">${q.fig}</div>`:''}
+ ${q.steps.length>1?`<ol class="steps">${q.steps.map((s,i)=>`<li class="${i<ses.step?'ok':i===ses.step?'cur':''}">${s.l}${i<ses.step?` <b>✓ ${fmtA(s.a)}</b>`:''}</li>`).join('')}</ol>`:''}</div>
+ <button class="lnk" id="vaula" style="margin:-6px 0 4px">Rever a explicação com desenhos</button>
+ <div id="ans"></div>`;
+ $('#vaula').onclick=()=>{aulaRev={lv:q.lv,txt:'Voltar para a questão',back:()=>{view='q';render()}};view='aula';render()};
+ ansArea()}
+const fmtA=a=>a.v[1]===1?num(a.v[0]):a.v[0]+'/'+a.v[1];
+const MTP={inversa:'Operação inversa (desfazer a conta)',volta:'Colocar a resposta de volta no problema'};
+function mirNeeded(q){return q.mir&&q.steps.length>1&&ses.step===q.steps.length-1}
+function mirAvail(q){return q.mir&&ses.step===q.steps.length-1}
+function mirArea(){const q=ses.list[ses.i];const m=ses.mir;const p=P();const box=$('#ans');const Y=m.Y;
+ const head=`<div class="trap" style="border-color:var(--navy);border-style:solid"><b>Espelho da Verdade</b> · você achou <b>${fx(Y)}</b></div>`;
+ if(m.stage==='escolha'){box.innerHTML=head+`<p class="lab" style="margin-top:12px">Qual espelho usar nesta questão?</p>${Object.keys(MTP).map(k=>`<button class="btn sec" data-t="${k}">${MTP[k]}</button>`).join('')}`;
+  box.querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{m.pick=b.dataset.t;m.stage='conta';ansArea()});return}
+ if(m.stage==='conta'){box.innerHTML=head+`${m.pick&&m.pick!==q.mir.tp?`<div class="fb" style="background:var(--navy2)">Aqui funciona melhor: <b>${MTP[q.mir.tp]}</b>.</div>`:`<p class="mut" style="margin:8px 0 0">Espelho: ${MTP[q.mir.tp]}</p>`}
+  <div class="q" style="margin:10px 0">${q.mir.q(Y)}</div><p class="mut" style="margin:0">Faça no caderno e digite o resultado.</p>
+  ${m.msg?`<div class="fb bad">${m.msg}</div>`:''}
+  <div class="disp"><div class="v ${m.inp?'':'e'}">${m.inp?esc(m.inp):'Resultado do espelho'}</div></div>
+  <div class="kp">${['7','8','9','⌫','4','5','6','/','1','2','3',',','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button class="ent" id="mok">Conferir espelho</button></div>`;
+  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;if(k==='⌫')m.inp=m.inp.slice(0,-1);else if(m.inp.length<9)m.inp+=k;mirArea()});
+  $('#mok').onclick=()=>{const fv=q.mir.f(Y);const neg=fv[0]<0;const v=parse(m.inp);
+   if(!neg&&(!v||!req(v,fv))){m.err++;m.inp='';if(m.err>=2){p.mir.falhas++;p.mir.c=Math.max(0,p.mir.c-5);touch(p);m.stage='res';m.reveal=true}else m.msg='A conta do espelho não está certa. Refaça no caderno com calma.';ansArea();return}
+   m.stage='res';ansArea()};return}
+ const fv=q.mir.f(Y),alvo=q.mir.alvo(Y),bate=fv[0]>=0&&req(fv,alvo);m.bate=bate;
+ box.innerHTML=head+`<div class="q" style="margin:10px 0">${m.reveal?'A conta do espelho dá ':'O espelho deu '}<b>${fv[0]<0?'um número negativo (não dá para tirar!)':fx(fv)}</b>. Tinha que dar ${q.mir.at(Y)}.</div>
+ ${bate?`<div class="fb ok">O espelho confirmou! Pode enviar com segurança.</div><button class="btn" id="env">Enviar resposta</button>`
+ :`<div class="fb bad">Não bateu! Tem um truque do Quase escondido na sua resposta. Volte ao caderno e procure onde está.</div><button class="btn" id="cor">Corrigir minha resposta</button><button class="btn ghost" id="env">Enviar assim mesmo</button>`}`;
+ const cor=$('#cor');if(cor)cor.onclick=()=>{ses.caught=ses.caught||!m.reveal;ses.mir=null;ses.inp='';ansArea()};
+ $('#env').onclick=()=>{ses.mirOk=bate;ses.mirIgn=!bate;ses.mir=null;check(true)}}
+function ansArea(){const q=ses.list[ses.i];const st=q.steps[ses.step];const box=$('#ans');
+ if(ses.mir&&!ses.fb){mirArea();return}
+ if(ses.fb){box.innerHTML=ses.fb;const b=$('#cont');if(b)b.onclick=cont;const tr=$('#retry');if(tr)tr.onclick=()=>{ses.fb='';ses.inp='';vQ()};return}
+ box.innerHTML=`<div class="lab">${q.steps.length>1?'Etapa '+(ses.step+1)+': resposta':st.l}</div>
+ <div class="disp"><div class="v ${ses.inp?'':'e'}" aria-live="polite">${ses.inp?esc(ses.inp):'Resolva no caderno e digite aqui'}</div></div>
+ <div class="kp">${['7','8','9','⌫','4','5','6','/','1','2','3',',','0'].map(k=>`<button data-k="${k}" aria-label="${k==='⌫'?'apagar':k==='/'?'barra de fração':k}">${k}</button>`).join('')}<button class="ent" id="ok">${mirNeeded(q)?'Ativar o Espelho':'Conferir'}</button></div>
+ ${mirAvail(q)&&!mirNeeded(q)?`<button class="btn sec" id="mirb" style="margin-top:10px">Ativar o Espelho da Verdade antes de enviar (bônus)</button>`:''}${mirNeeded(q)?'<p class="mut" style="margin:6px 0 0">Última etapa: antes de enviar, use o Espelho da Verdade.</p>':''}
+ ${ses.hint?`<div class="fb" style="background:var(--navy2)"><b>${esc(AMIGOS[P().amigo]||'Dica')}:</b> ${q.hint}</div>`:`<button class="lnk" id="hint">Pedir dica para ${esc(AMIGOS[P().amigo]||'o amigo')} (vale menos e ele não ganha energia)</button>`}`;
+ box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));$('#ok').onclick=()=>mirNeeded(q)?mirStart():check();const mb=$('#mirb');if(mb)mb.onclick=mirStart;const h=$('#hint');if(h)h.onclick=()=>{ses.hint=true;ansArea()}}
+function mirStart(){const v=parse(ses.inp);if(!v){check();return}const p=P();ses.mir={Y:v,stage:p.mir.n>=10?'escolha':'conta',inp:'',err:0,msg:''};ansArea()}
+function key(k){if(k==='⌫')ses.inp=ses.inp.slice(0,-1);else if(ses.inp.length<9)ses.inp+=k;const v=app.querySelector('.disp .v');v.textContent=ses.inp||'Resolva no caderno e digite aqui';v.classList.toggle('e',!ses.inp)}
+document.addEventListener('keydown',e=>{if(view!=='q'||ses.fb||ses.mir)return;if(/^[0-9\/,]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){const q=ses.list[ses.i];mirNeeded(q)?mirStart():check()}});
+
+function check(fromMir){const q=ses.list[ses.i];const st=q.steps[ses.step];const v=parse(ses.inp);
+ if(!v){ses.fb=`<div class="fb bad">Não entendi a resposta. Use números, a barra (3/4) ou vírgula (2,5).</div><button class="btn sec" id="retry">Digitar de novo</button>`;ansArea();return}
+ const eq=v[0]*st.a.v[1]===st.a.v[0]*v[1];const r=red(v);const irrOk=!st.a.irr||(r[0]===v[0]&&r[1]===v[1]);
+ if(eq&&!irrOk&&!ses.simp){ses.simp=true;ses.fb=`<div class="fb bad">O valor está certo, mas dá para simplificar mais. Divida em cima e embaixo pelo mesmo número.</div><button class="btn sec" id="retry">Simplificar</button>`;ansArea();return}
+ if(eq&&irrOk){const mOk=ses.mirOk,cg=ses.caught;ses.step++;ses.inp='';ses.simp=false;
+  if(ses.step>=q.steps.length){finishQ(true,null,mOk,cg);return}ses.mirOk=false;ses.caught=false;
+  if(ses.step<q.steps.length){ses.fb=`<div class="fb ok">Etapa certa! Siga para a próxima.</div><button class="btn" id="cont">Próxima etapa</button>`;ses.cont='step';vQ();return}
+  return}
+ finishQ(false,v,false,false)}
+function finishQ(ok,v,mOk,cg){const q=ses.list[ses.i];const p=P();const d=today();
+ const rec={ok,h:ses.hint,d};(p.hist[q.lv]=p.hist[q.lv]||[]).push(rec);if(p.hist[q.lv].length>60)p.hist[q.lv]=p.hist[q.lv].slice(-60);
+ if(q.lv===5)p.p5[q.g]=(p.p5[q.g]||0)+1;
+ let pts=0;
+ if(ok&&!ses.hint){p.ene++;ses.ene++}
+ if(ok){pts=ses.hint?1:2;if(q.rev||q.twin)pts+=1;if(q.rev){const k=p.err.findIndex(e=>e.lv===q.lv&&(q.lv===5||e.g===q.g));if(k>=0)p.err.splice(k,1)}}
+ else{if(!p.err.some(e=>e.lv===q.lv&&e.g===q.g))p.err.push({lv:q.lv,g:q.g});if(p.err.length>12)p.err.shift()}
+ let mb='';
+ if(ok&&cg&&(ses.caughtN||0)<2){ses.caughtN=(ses.caughtN||0)+1;pts+=5;p.ene+=3;ses.ene+=3;p.mir.caught++;p.mir.c=Math.min(100,p.mir.c+10);mb=`<div class="trap" style="border-color:var(--ok);border-style:solid;font-size:18px"><b>Você desmascarou o Quase!</b> Pegou o próprio erro com o Espelho e corrigiu antes de enviar. +5 pontos e +3 de energia para ${esc(AMIGOS[p.amigo])}.</div>`}
+ else if(ok&&(mOk||cg)){pts+=1;p.esc++;p.mir.n++;p.mir.c=Math.min(100,p.mir.c+5);mb=`<div class="fb ok" style="margin-top:8px">Resposta confirmada pelo Espelho: +1 ponto e +1 escudo para ${esc(AMIGOS[p.amigo])}.</div>`}
+ else if(!ok&&ses.mirIgn){p.mir.c=Math.max(0,p.mir.c-10);mb=`<div class="fb bad" style="margin-top:8px">O Espelho tinha avisado... Ignorar o Espelho custa carga dele.</div>`}
+ ses.mirOk=false;ses.caught=false;ses.mirIgn=false;
+ p.pts+=pts;ses.pts+=pts;ses.res[ses.i]=ok?(ses.hint?'h':'ok'):'x';touch(p);
+ const sol=(q.sfig?`<div class="fig">${q.sfig}</div>`:'')+`<ol class="steps">${q.sol.map(s=>`<li>${s}</li>`).join('')}</ol>`;
+ const stp=q.steps[ses.step];const trap=!ok&&v&&stp.tr?stp.tr.find(t=>t.v[0]*v[1]===v[0]*t.v[1]):null;
+ const pk=!ok&&!trap?((PWSTEP[q.lv]||{})[q.g]||[])[ses.step]:null;if(pk){const w=p.pw[pk]||(p.pw[pk]={c:null,last:'',sus:0,n:0,ok:0});w.sus++;charge(p,pk,-15);touch(p)}const AN=esc(AMIGOS[p.amigo]||'Seu amigo');
+ if(ok){ses.fb=mb+`<div class="fb ok">${ses.hint?'Certo, com dica: +'+pts+' ponto(s). '+AN+' fica feliz, mas não ganha energia.':'Certo, sem dica: +'+pts+' pontos e +1 de energia para '+AN+'!'}</div><details style="margin-top:8px"><summary class="mut">Ver a resolução</summary>${sol}</details><button class="btn" id="cont" style="margin-top:12px">Continuar</button>`}
+ else{const twin=q.lv===5?null:{...gen(q.lv,q.g),twin:true};if(twin&&!q.twin)ses.list.splice(ses.i+1,0,twin);
+  ses.fb=mb+`${trap?`<div class="trap">${trap.m}</div>`:''}${pk?`<div class="trap" style="border-color:#e0a516">Esta etapa era uma conta de <b>${PW[pk].nm}</b>. Se o erro foi na conta, o problema não é a fração: o poder ${PW[pk].nm} perdeu carga. Recarregue na Sala de Treinamento.</div>`:''}<div class="fb bad">Ainda não. A resposta da etapa ${ses.step+1} era <b>${fmtA(q.steps[ses.step].a)}</b>. Veja a resolução e corrija no caderno:</div>${sol}<button class="btn" id="cont" style="margin-top:12px">${twin&&!q.twin?'Fazer uma questão parecida':'Continuar'}</button>`}
+ ses.cont='next';vQ()}
+function cont(){ses.fb='';ses.mir=null;if(ses.cont==='step'){vQ();return}ses.i++;ses.step=0;ses.inp='';ses.hint=false;ses.simp=false;if(ses.i>=ses.list.length){endSession();return}vQ();window.scrollTo(0,0)}
+function endSession(){const p=P();const d=today();if(!p.days[d]){p.days[d]=true;const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');p.streak=p.last===yk?p.streak+1:1;p.last=d;p.pts+=5;ses.pts+=5;ses.bonus=true}p.ses++;touch(p);view='end';render()}
+function vEnd(){const p=P();const ok=ses.res.filter(r=>r==='ok').length,h=ses.res.filter(r=>r==='h').length,x=ses.res.filter(r=>r==='x').length;const st=lvStats(p,ses.lv);
+ app.innerHTML=`<h2 style="font-size:34px;margin:6px 0 10px">Missão cumprida</h2>
+ <div class="scene" style="min-height:120px"><div class="ch on">${CH.bolota()}<span>Bolota</span></div><div class="ch on">${kidP(p)}<span>${esc(p.name)}</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
+ <div class="lines">${roteiro(p,'fim',ses.lv).map(x=>`<p><b>${esc(nomeDe(p,x[0]))}:</b> ${x[1]}</p>`).join('')}</div>
+ <div class="card"><table><tr><td>Certas sem dica</td><td class="n">${ok}</td></tr><tr><td>Certas com dica</td><td class="n">${h}</td></tr><tr><td>Erradas (já corrigidas no caderno)</td><td class="n">${x}</td></tr><tr><td>Pontos ganhos${ses.bonus?' (inclui +5 do dia)':''}</td><td class="n">${ses.pts}</td></tr><tr><td>Energia nova de ${esc(AMIGOS[p.amigo])}</td><td class="n">+${ses.ene}</td></tr><tr><td>Dias seguidos</td><td class="n">${p.streak}</td></tr></table></div>
+ <div class="card">${st.ready?'<b>Você atingiu a meta deste nível!</b> Mostre o caderno de hoje ao responsável para liberar o próximo.':`Meta do nível ${ses.lv}: 8 de 10 certas sem dica em 2 dias. Agora: ${st.clean} de ${st.last}${st.last?`, em ${st.days} dia(s)`:''}.`}</div>
+ <button class="btn" id="h">Voltar ao circo</button>`;$('#h').onclick=()=>{view='home';render()}}
+
+/* ---------- área do responsável ---------- */
+let pinOk=false,pinBuf='',pinNew='';
+function vPais(){$('#who').hidden=true;
+ if(!pinOk){if(!S.pin&&!cfgReady){app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p class="mut">Buscando o PIN salvo…</p><button class="btn sec" id="bk">Voltar</button>`;$('#bk').onclick=()=>{view='who';render()};return}
+  const setting=!S.pin;const msg=()=>setting?(pinNew?'Repita o PIN para confirmar.':'Crie um PIN de 4 dígitos. As crianças não devem saber.'):'Digite o PIN.';
+  app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p class="mut" id="pmsg">${msg()}</p>
+  <div class="pin" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><div id="pm" class="mut" style="text-align:center;min-height:22px"></div>
+  <div class="kp">${['1','2','3','4','5','6','7','8','9','⌫','0'].map(k=>`<button data-k="${k}">${k}</button>`).join('')}<button id="bk" class="ent" style="grid-column:span 1;background:var(--navy2);color:var(--ink)">Voltar</button></div>`;
+  const dots=()=>{$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('');$('#pmsg').textContent=msg()};
+  app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$('#pm').textContent='';if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;dots();
+   if(pinBuf.length<4)return;
+   if(setting){if(!pinNew){pinNew=pinBuf;pinBuf='';dots();return}if(pinNew===pinBuf){S.pin=pinBuf;S.pinAt=Date.now();cfgDirty=true;saveLocal();flush();pinOk=true;pinBuf='';pinNew='';vPais();return}
+    pinNew='';pinBuf='';dots();$('#pm').textContent='Os PINs não batem. Comece de novo.';return}
+   if(pinBuf===S.pin){pinOk=true;pinBuf='';vPais();return}
+   pinBuf='';setTimeout(()=>{dots();$('#pm').textContent='PIN errado. Tente de novo.'},150)});
+  $('#bk').onclick=()=>{pinBuf='';pinNew='';view='who';render()};return}
+ app.innerHTML=`<div class="hd"><h2 style="font-size:30px">Área do responsável</h2><button class="lnk" id="sair">Sair</button></div>
+ ${Object.values(S.profiles).map(p=>`<div class="card"><div class="hd"><b style="font-size:18px">${esc(p.name)}</b><button class="lnk" data-ren="${p.id}">Renomear</button></div>
+  <div class="mut">Amigo: ${esc(AMIGOS[p.amigo]||'ainda não escolhido')} (energia ${p.ene}) · ${p.pts} pontos · ${p.ses} sessões · ${Object.keys(p.days).length} dias treinados · ${p.streak} seguidos · ${p.err.length} erro(s) para revisar</div>
+  <table style="margin-top:8px"><tr><th>Nível</th><th class="n">Feitas</th><th class="n">Últ. 10 sem dica</th><th class="n">Dias</th></tr>
+  ${LV.map(L=>{const s=lvStats(p,L.n);return`<tr><td>${L.n}. ${L.nome}${L.n>p.unl?' (bloq.)':''}</td><td class="n">${s.n}</td><td class="n">${s.last?s.clean+'/'+s.last:'–'}</td><td class="n">${s.last?s.days:'–'}</td></tr>`}).join('')}</table>
+  <div class="mut" style="margin-top:6px">Espelho da Verdade: carga ${p.mir.c}% · ${p.mir.n} conferência(s) confirmada(s) · ${p.mir.caught} erro(s) pego(s) antes de enviar · ${p.mir.falhas} vez(es) errou a conta do espelho</div>
+  <div style="margin-top:10px"><b>Poderes (pré-requisitos)</b>${Object.keys(PW).map(k=>{const c=eff(p,k),w=p.pw[k]||{};return`<div class="hd" style="margin:0;padding:5px 0;border-bottom:1px solid var(--line)"><span>${PW[k].nm}<span class="mut"> · ${pwStatus(c)}${w.n?` · ${w.ok}/${w.n} no treino`:''}${w.sus?` · ${w.sus} erro(s) na missão`:''}</span></span>${batt(c)}</div>`}).join('')}</div>
+  ${p.unl<5?`<p class="mut" style="margin:10px 0 6px">${lvStats(p,p.unl).ready?'Atingiu a meta do nível '+p.unl+'. Confira o caderno antes de liberar.':'Ainda não atingiu a meta do nível '+p.unl+'. Você pode liberar mesmo assim, se achar que já sabe.'}</p><button class="btn ${lvStats(p,p.unl).ready?'':'sec'}" data-unl="${p.id}">Liberar o nível ${p.unl+1}</button>`:'<p class="mut">Todos os níveis liberados.</p>'}
+  <button class="btn ghost" data-rst="${p.id}">Zerar o progresso</button></div>`).join('')}
+ <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Como conferir o caderno</h3><p class="mut" style="margin:0">Cada questão mostra um código como <b>${ddmm()} · Q3</b>. A criança escreve esse código e a resolução no caderno. Ao liberar um nível, confira se as contas estão lá, e não só a resposta.</p></div>
+ <div id="dlg"></div>`;
+ $('#sair').onclick=()=>{pinOk=false;view='who';render()};
+ app.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.unl];p.unl=Math.min(5,p.unl+1);p.cur=p.unl;touch(p);flush();vPais()});
+ app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.ren];$('#dlg').innerHTML=`<div class="card"><label class="lab" for="nm">Novo nome</label><input id="nm" maxlength="20" value="${esc(p.name)}" style="width:100%;font-size:16px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0"><button class="btn" id="sv">Salvar</button></div>`;$('#nm').focus();$('#sv').onclick=()=>{const v=$('#nm').value.trim();if(v){p.name=v;touch(p)}vPais()}});
+ app.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.rst];$('#dlg').innerHTML=`<div class="card"><p><b>Zerar todo o progresso de ${esc(p.name)}?</b> Não dá para desfazer.</p><button class="btn" id="y">Sim, zerar</button><button class="btn sec" id="n">Cancelar</button></div>`;
+  $('#y').onclick=()=>{const i=p.id==='p2'?1:0;const np=newProf(i);np.name=p.name;S.profiles[p.id]=np;touch(np);vPais()};$('#n').onclick=()=>{$('#dlg').innerHTML=''}})}
+
+if(S.active&&S.profiles[S.active]&&S.profiles[S.active].amigo&&S.profiles[S.active].seen.multi)view='mapa';
+render();
+window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
+}
+</script>
+</body>
+</html>
