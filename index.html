@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-20c · '+navigator.userAgent}
+var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-20d · '+navigator.userAgent}
 window.onerror=function(m,u,l,c,e){__show(String(m)+' (linha '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,400):''))};
 window.addEventListener('unhandledrejection',function(ev){var r=ev.reason;__show('Promessa: '+(r&&r.message?r.message:String(r)))});
 setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando/.test(a.textContent)&&!__errs.length)__show('O app não terminou de abrir em 8 segundos (nenhum erro capturado).')},8000);
@@ -416,7 +416,7 @@ function gen(lv,g){if(lv===5){const q=P5[g%P5.length];return{...q,lv,g:g%P5.leng
 /* ---------- estado e persistência ---------- */
 const KEY='cmc-fracoes-v1-'+(window.FAM_CODE||'sem');
 const COLORS=['#13294b','#c8102e'];
-function newProf(i){return{id:'p'+(i+1),name:'Saltador '+(i+1),color:COLORS[i],pts:0,unl:1,hist:{},err:[],days:{},streak:0,last:'',ses:0,p5:{},amigo:null,ene:0,seen:{},updatedAt:0}}
+function newProf(i){return{id:'p'+(i+1),name:'Saltador '+(i+1),color:COLORS[i],pts:0,unl:1,hist:{},err:[],days:{},streak:0,last:'',ses:0,p5:{},amigo:null,ene:0,seen:{},pw:{},mir:{c:50,n:0,caught:0,falhas:0},esc:0,updatedAt:0}}
 const fix=(p,i)=>({...newProf(i),...p,seen:p.seen||{},pw:p.pw||{},mir:p.mir||{c:50,n:0,caught:0,falhas:0},esc:p.esc||0});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.profiles)S={profiles:{p1:newProf(0),p2:newProf(1)},pin:'',active:null,pinAt:0};
@@ -880,13 +880,13 @@ function vPais(){$('#who').hidden=true;
  app.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.unl];p.unl=Math.min(5,p.unl+1);p.cur=p.unl;touch(p);flush();vPais()});
  app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.ren];$('#dlg').innerHTML=`<div class="card"><label class="lab" for="nm">Novo nome</label><input id="nm" maxlength="20" value="${esc(p.name)}" style="width:100%;font-size:16px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0"><button class="btn" id="sv">Salvar</button></div>`;$('#nm').focus();$('#sv').onclick=()=>{const v=$('#nm').value.trim();if(v){p.name=v;touch(p)}vPais()}});
  app.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.rst];$('#dlg').innerHTML=`<div class="card"><p><b>Zerar todo o progresso de ${esc(p.name)}?</b> Não dá para desfazer.</p><button class="btn" id="y">Sim, zerar</button><button class="btn sec" id="n">Cancelar</button></div>`;
-  $('#y').onclick=()=>{const i=p.id==='p2'?1:0;const np=newProf(i);np.name=p.name;S.profiles[p.id]=np;touch(np);vPais()};$('#n').onclick=()=>{$('#dlg').innerHTML=''}})}
+  $('#y').onclick=()=>{const i=p.id==='p2'?1:0;const np=fix(newProf(i),i);np.name=p.name;S.profiles[p.id]=np;touch(np);vPais()};$('#n').onclick=()=>{$('#dlg').innerHTML=''}})}
 
 if(S.active&&S.profiles[S.active]&&S.profiles[S.active].amigo&&S.profiles[S.active].seen.multi)view='mapa';
 render();
 window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
 })();
 </script>
-<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-20c</div>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-20d</div>
 </body>
 </html>
