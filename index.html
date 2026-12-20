@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-19c · '+navigator.userAgent}
+var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-20a · '+navigator.userAgent}
 window.onerror=function(m,u,l,c,e){__show(String(m)+' (linha '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,400):''))};
 window.addEventListener('unhandledrejection',function(ev){var r=ev.reason;__show('Promessa: '+(r&&r.message?r.message:String(r)))});
 setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando/.test(a.textContent)&&!__errs.length)__show('O app não terminou de abrir em 8 segundos (nenhum erro capturado).')},8000);
@@ -112,7 +112,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
  window.FAM_CODE=c})();
 </script>
 <script>
-{
+(function(){
 /* ---------- utilidades ---------- */
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -815,8 +815,8 @@ function vPais(){$('#who').hidden=true;
 if(S.active&&S.profiles[S.active]&&S.profiles[S.active].amigo&&S.profiles[S.active].seen.multi)view='mapa';
 render();
 window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
-}
+})();
 </script>
-<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-19c</div>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-20a</div>
 </body>
 </html>
