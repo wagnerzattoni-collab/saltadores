@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-20a · '+navigator.userAgent}
+var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-20b · '+navigator.userAgent}
 window.onerror=function(m,u,l,c,e){__show(String(m)+' (linha '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,400):''))};
 window.addEventListener('unhandledrejection',function(ev){var r=ev.reason;__show('Promessa: '+(r&&r.message?r.message:String(r)))});
 setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando/.test(a.textContent)&&!__errs.length)__show('O app não terminou de abrir em 8 segundos (nenhum erro capturado).')},8000);
@@ -602,16 +602,14 @@ function insignia(n,state){const fill=state==='lock'?'none':state==='done'?'#118
 function vHome(){const p=P();const done=p.days[today()];const errN=p.err.length;
  app.innerHTML=`<button class="lnk" id="vm">‹ Mapa do Multiverso</button><h2 style="font-size:32px;margin:0 0 4px">Mundo do Circo</h2>
  <p class="mut" style="margin:0 0 12px">A Gangue do Quase bagunçou as frações do circo. Cada nível recupera uma parte.</p>
- <button class="btn" id="go">${done?'Treinar mais um pouco':'Começar a missão de hoje'}</button>
- <p class="mut" style="text-align:center;margin:8px 0 18px">${errN?`${Math.min(errN,2)} revisão(ões) de erro + `:''}aula com desenhos + exemplo resolvido + 5 questões do nível ${p.cur||p.unl}</p>
+ <p class="mut" style="margin:0 0 16px">Escolha a fase e toque em <b>Começar missão</b> dentro dela. Cada missão tem ${errN?`${Math.min(errN,2)} revisão(ões) de erro, `:''}aula com desenhos, exemplo resolvido e 5 questões daquela fase.</p>
  <div class="trail">${LV.map(L=>{const st=lvStats(p,L.n);const state=L.n>p.unl?'lock':L.n<p.unl?'done':st.ready?'ready':'go';const cur=(p.cur||p.unl)===L.n;
   return`<div class="lvl">${insignia(L.n,state)}<div class="tx"><h3>${PARTES[L.n-1].replace(/^./,c=>c.toUpperCase())}</h3><div class="mut"><b>${L.nome}.</b> ${L.obj} Vilão: ${VILOES[L.n-1]}.</div>
   ${state==='lock'?'<span class="tag">Bloqueado</span>':state==='done'?'<span class="tag done">Recuperado</span>':state==='ready'?'<span class="tag ready">Pronto: mostre o caderno ao responsável</span>':'<span class="tag go">Em missão</span>'}
-  ${state!=='lock'?`<div class="mut" style="margin-top:4px">Últimas ${st.last}: ${st.clean} certas sem dica${st.last?` · ${st.days} dia(s)`:''}</div><button class="lnk" data-aula="${L.n}" style="margin-right:14px">Ver a aula</button>${cur?'':`<button class="lnk" data-lv="${L.n}">Treinar este nível</button>`}`:''}</div></div>`}).join('')}</div>
+  ${state!=='lock'?`<div class="mut" style="margin-top:4px">Últimas ${st.last}: ${st.clean} certas sem dica${st.last?` · ${st.days} dia(s)`:''}</div><button class="btn${state==='done'?' sec':''}" data-go="${L.n}" style="margin-top:10px">Começar missão da fase ${L.n}</button><button class="lnk" data-aula="${L.n}">Ver a aula da fase ${L.n}</button>`:`<button class="btn" disabled style="margin-top:10px;opacity:.45;cursor:not-allowed">Fase ${L.n} bloqueada</button>`}</div></div>`}).join('')}</div>
  <div class="card"><p class="mut" style="margin:0">Para recuperar uma parte: 8 de 10 certas <b>sem dica</b>, em pelo menos 2 dias diferentes. Depois o responsável confere o caderno e libera a próxima.</p></div>`;
- $('#go').onclick=()=>start(p.cur||p.unl);$('#vm').onclick=()=>{view='mapa';render()};
- app.querySelectorAll('[data-lv]').forEach(b=>b.onclick=()=>{p.cur=+b.dataset.lv;touch(p);render()});
- app.querySelectorAll('[data-aula]').forEach(b=>b.onclick=()=>{aulaRev={lv:+b.dataset.aula,txt:'Voltar ao circo',back:()=>{view='home';render()}};view='aula';render()})}
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=+b.dataset.go;if(n>p.unl)return;p.cur=n;touch(p);start(n)});$('#vm').onclick=()=>{view='mapa';render()};
+  app.querySelectorAll('[data-aula]').forEach(b=>b.onclick=()=>{aulaRev={lv:+b.dataset.aula,txt:'Voltar ao circo',back:()=>{view='home';render()}};view='aula';render()})}
 
 function start(lv){const p=P();const list=[];
  p.err.slice(0,2).forEach(e=>list.push({...gen(e.lv,e.lv===5?nextP5(p):e.g),rev:true}));
@@ -817,6 +815,6 @@ render();
 window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
 })();
 </script>
-<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-20a</div>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-20b</div>
 </body>
 </html>
