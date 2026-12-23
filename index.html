@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-23a · '+navigator.userAgent}
+var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-23c · '+navigator.userAgent}
 window.onerror=function(m,u,l,c,e){__show(String(m)+' (linha '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,400):''))};
 window.addEventListener('unhandledrejection',function(ev){var r=ev.reason;__show('Promessa: '+(r&&r.message?r.message:String(r)))});
 setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando/.test(a.textContent)&&!__errs.length)__show('O app não terminou de abrir em 8 segundos (nenhum erro capturado).')},8000);
@@ -25,10 +25,10 @@ setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando
    LAYOUT: coluna única para celular, até 560px, faixas azuis de borda a borda */
 :root{color-scheme:light dark;
 --bg:#ffffff;--ink:#0f1b2d;--mut:#5a6678;
---navy:#13294b;--navy2:#e8edf5;--red:#c8102e;--ok:#11804a;--line:#d5dce7;
+--navy:#13294b;--navy2:#e8edf5;--red:#c8102e;--lk:#c8102e;--ok:#11804a;--line:#d5dce7;
 --card:#ffffff;--gold:#e0a516}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--line:#2a3d60;--card:#112040}}
-:root[data-theme=dark]{--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--line:#2a3d60;--card:#112040}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--lk:#ff8a94;--line:#2a3d60;--card:#112040}}
+:root[data-theme=dark]{--bg:#0b1628;--ink:#eef2f8;--mut:#9aa8bd;--navy2:#16284a;--ok:#3fcf88;--lk:#ff8a94;--line:#2a3d60;--card:#112040}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:hidden;overflow-x:clip}
@@ -100,7 +100,8 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
 .pals button svg{width:96px;height:96px}
 .trap{border:2px dashed var(--red);border-radius:12px;padding:10px 12px;margin-top:10px;font-weight:700}
 .hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
-.lnk{background:none;border:0;color:var(--red);font-weight:800;padding:8px 0;min-height:44px}
+.hd>span:last-child{flex:none}
+.lnk{background:none;border:0;color:var(--lk);font-weight:800;padding:8px 0;min-height:44px}
 @media(prefers-reduced-motion:no-preference){.pop{animation:pop .35s ease}@keyframes pop{from{transform:scale(.96);opacity:.4}to{transform:none;opacity:1}}}
 </style>
 </head>
@@ -114,6 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
  if(c&&!m){try{history.replaceState(null,'',location.pathname+'?f='+c)}catch(e){}}
  window.FAM_CODE=c})();
 </script>
+<script src="detetives.js?v=2026-12-23c"></script>
 <script>
 (function(){
 /* ---------- utilidades ---------- */
@@ -132,10 +134,10 @@ const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth
 const ddmm=()=>{const d=new Date();return String(d.getDate()).padStart(2,'0')+'/'+String(d.getMonth()+1).padStart(2,'0')};
 function parse(s){s=s.trim().replace(',', '.');if(!s)return null;
   if(s.includes('/')){const[a,b]=s.split('/');if(!/^\d+$/.test(a)||!/^\d+$/.test(b)||+b===0)return null;return[+a,+b]}
-  if(!/^\d+(\.\d+)?$/.test(s))return null;const dec=(s.split('.')[1]||'').length;const q=10**dec;return red([Math.round(+s*q),q])}
+  if(!/^\d+(\.\d+)?$/.test(s))return null;const dec=(s.split('.')[1]||'').length;const q=10**dec;const r=red([Math.round(+s*q),q]);if(dec)r.dec=true;return r}
 const A=(v,irr)=>({v:Array.isArray(v)?v:[v,1],irr:!!irr});
 const I=n=>[n,1];const RA=(a,b)=>red([a[0]*b[1]+b[0]*a[1],a[1]*b[1]]);const RS=(a,b)=>{const n=a[0]*b[1]-b[0]*a[1],d=a[1]*b[1];return n<0?[n,d]:red([n,d])};const RM=(a,b)=>red([a[0]*b[0],a[1]*b[1]]);const RD=(a,b)=>red([a[0]*b[1],a[1]*b[0]]);
-const fx=Y=>{if(Y[1]===1)return num(Y[0]);for(const t of[10,100,1000])if(t%Y[1]===0&&Y[0]<0===false&&Y[1]!==1){const d=Y[0]*(t/Y[1])/t;if(Y[1]!==2&&Y[1]!==4&&Y[1]!==8)return num(+d.toFixed(3))}return F(Y[0],Y[1])};const req=(a,b)=>a[0]*b[1]===b[0]*a[1];
+const fx=Y=>Y[1]===1?num(Y[0]):Y.dec?num(Y[0]/Y[1]):F(Y[0],Y[1]);const req=(a,b)=>a[0]*b[1]===b[0]*a[1];
 
 /* ---------- desenho ---------- */
 function figBar(p,q){const w=280,h=60,cw=w/q;let s='';for(let i=0;i<q;i++)s+=`<rect x="${i*cw+1}" y="1" width="${cw-2}" height="${h-2}" rx="4" fill="${i<p?'#c8102e':'none'}" stroke="currentColor" stroke-width="2"/>`;return`<svg width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" role="img" aria-label="barra dividida em ${q} partes, ${p} pintadas">${s}</svg>`}
@@ -190,7 +192,7 @@ function RESTO(N,p1,q1,p2,q2,o={}){const W=320,x=8,w=W-16,h=36,cw=w/q1,g1=N*p1/q
  s+=BR(x+2,x+p1*cw-2,y+h+4,false,`${c1} ${num(g1)}`,FC.r);
  if(stg>=2)s+=BR(x+p1*cw+2,x+w-2,y+h+4,false,`sobrou ${num(r1)}`);
  let H=y+h+46;
- if(stg>=3){const rx=x+p1*cw,y2=y+h+62;s+=`<path d="M${rx.toFixed(1)},${y+h+30} V${y2-4} M${(x+w).toFixed(1)},${y+h+30} V${y2-4}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>`;
+ if(stg>=3){const r0=x+p1*cw,zoom=x+w-r0<150,rx=zoom?x:r0,y2=y+h+62;/* sobra estreita: a barra de baixo é ampliada para os textos caberem */s+=`<path d="M${r0.toFixed(1)},${y+h+(zoom?40:30)} L${rx.toFixed(1)},${y2-4} M${(x+w).toFixed(1)},${y+h+(zoom?40:30)} V${y2-4}" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 4"/>`;
   s+=BAR(rx,y2,x+w-rx,h,q2,i=>i<p2?FC.g:null,{labs:ALL(q2,num(u))});s+=BR(rx+2,rx+(x+w-rx)*p2/q2-2,y2+h+4,false,`${c2} ${num(g2)}`,'#b07d00');
   if(stg>=4)s+=BR(rx+(x+w-rx)*p2/q2+2,x+w-2,y2+h+4,false,`fica ${num(r1-g2)}`,FC.k);H=y2+h+46}
  return SV(W,H,s,'barra do total e barra do que sobrou')}
@@ -272,7 +274,7 @@ const G={
  ()=>{let q,p;do{q=R(3,8);p=R(1,q-1)}while(gcd(p,q)>1);const k=R(3,15),N=q*k,X=(q-p)*k,n=pick(NOMES);
   return{mir:{tp:'volta',q:Y=>`Coloque de volta: gaste ${F(p,q)} de ${fx(Y)}. Quanto sobra? (${fx(Y)} − ${fx(Y)} ÷ ${q} × ${p})`,f:Y=>RS(Y,RM(RD(Y,I(q)),I(p))),alvo:()=>I(X),at:()=>`R$ ${X}, o que sobrou no enunciado`},t:`${n} gastou ${F(p,q)} da mesada e ainda ficou com R$ ${X}. Qual era a mesada?`,
   sfig:TAPE(q,p,{labs:[...ALL(p,''),...ALL(q-p,k)],br:[{a:0,b:p,t:'gastou',up:false,c:FC.r},{a:p,b:q,t:'ficou '+X,up:false},{a:0,b:q,t:'mesada = '+q+' × '+k+' = '+N,up:true}]}),steps:[{l:'1. Que fração da mesada sobrou?',a:A([q-p,q])},{l:`2. Quanto vale ${F(1,q)} da mesada (R$)?`,a:A(k)},{l:'3. Qual era a mesada (R$)?',a:A(N)}],
-  hint:`Se sobrou ${q-p} de ${q} partes, cada parte vale R$ ${X} ÷ ${q-p}.`,sol:[`Sobrou 1 − ${F(p,q)} = ${F(q-p,q)}.`,`${q-p} partes valem ${X}, então 1 parte vale ${X} ÷ ${q-p} = ${k}.`,`A mesada tem ${q} partes: ${q} × ${k} = R$ ${N}.`]}},
+  hint:q-p===1?`Sobrou só 1 das ${q} partes, e ela vale R$ ${X}. Quantas partes tem a mesada inteira?`:`Se sobrou ${q-p} de ${q} partes, cada parte vale R$ ${X} ÷ ${q-p}.`,sol:[`Sobrou 1 − ${F(p,q)} = ${F(q-p,q)}.`,q-p===1?`Essa 1 parte vale ${X}.`:`${q-p} partes valem ${X}, então 1 parte vale ${X} ÷ ${q-p} = ${k}.`,`A mesada tem ${q} partes: ${q} × ${k} = R$ ${N}.`]}},
  ()=>{let p,q;do{q=R(2,6);p=R(1,q-1)}while(gcd(p,q)!==1);let m1=R(2,5),m2;do{m2=R(2,5)}while(m2===m1);
   return{mir:{tp:'volta',q:Y=>`Coloque de volta: a turma B comeu ${fx(Y)} de ${q*m2} fatias. Multiplicação cruzada com ${F(p,q)}: ${fx(Y)} × ${q} = ?`,f:Y=>RM(Y,I(q)),alvo:()=>I(p*q*m2),at:()=>`${p} × ${q*m2} = ${p*q*m2}`},t:`Duas turmas ganharam pizzas do mesmo tamanho. A turma A cortou a sua em ${q*m1} fatias e comeu ${p*m1}. A turma B cortou a sua em ${q*m2} fatias e comeu <b>a mesma quantidade de pizza</b> que a turma A. Quantas fatias a turma B comeu?`,
   sfig:ROWS([{q:q*m1,p:p*m1,grp:m1,lab:[p*m1,q*m1],note:'turma A'},{q:q,p:p,lab:[p,q],note:'simplificada'},{q:q*m2,p:p*m2,grp:m2,lab:[p*m2,q*m2],note:'turma B'}],{guide:p/q}),steps:[{l:'1. Que fração da pizza a turma A comeu? (irredutível)',a:A([p,q],true)},{l:'2. Quantas fatias a turma B comeu?',a:A(p*m2)}],
@@ -414,12 +416,12 @@ const stepHtml=x=>Array.isArray(x)?`${x[0]}<div class="fig">${x[1]}</div>`:x;
 const cardHtml=c=>`<div class="card aula pop"><h3>${c.h}</h3>${c.fig?`<div class="fig">${c.fig}</div>`:''}<p>${c.t}</p></div>`;
 const exHtml=(E,upto)=>`<div class="card"><div class="q">${E.t}</div>${E.fig?`<div class="fig">${E.fig}</div>`:''}<ol class="steps ex">${E.s.map((x,i)=>`<li class="${upto==null||i<=upto?'':'hid'} ${i===upto?'cur':''}">${stepHtml(x)}</li>`).join('')}</ol></div>`;
 
-function gen(lv,g){if(lv===5){const q=P5[g%P5.length];return{...q,lv,g:g%P5.length}}const arr=G[lv];if(g==null)g=R(0,arr.length-1);return{...arr[g](),lv,g}}
+function gen(lv,g){if(lv===15){const i=(+g||0)%DET.P5.length;return{...DET.P5[i]((P().p5['d'+i]||0)>0),lv,g:i}}if(lv===5){const q=P5[g%P5.length];return{...q,lv,g:g%P5.length}}const arr=G[lv];if(g==null)g=R(0,arr.length-1);return{...arr[g](),lv,g}}
 
 /* ---------- estado e persistência ---------- */
 const KEY='cmc-fracoes-v1-'+(window.FAM_CODE||'sem');
 const COLORS=['#13294b','#c8102e'];
-function newProf(i){return{id:'p'+(i+1),name:'Saltador '+(i+1),color:COLORS[i],pts:0,unl:1,hist:{},err:[],days:{},streak:0,last:'',ses:0,p5:{},amigo:null,ene:0,seen:{},pw:{},mir:{c:50,n:0,caught:0,falhas:0},esc:0,updatedAt:0}}
+function newProf(i){return{id:'p'+(i+1),name:'Saltador '+(i+1),color:COLORS[i],pts:0,unl:1,det:0,errD:[],hist:{},err:[],days:{},streak:0,last:'',ses:0,p5:{},amigo:null,ene:0,seen:{},pw:{},mir:{c:50,n:0,caught:0,falhas:0},esc:0,updatedAt:0}}
 const fix=(p,i)=>({...newProf(i),...p,seen:p.seen||{},pw:p.pw||{},mir:p.mir||{c:50,n:0,caught:0,falhas:0},esc:p.esc||0});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.profiles)S={profiles:{p1:newProf(0),p2:newProf(1)},pin:'',active:null,pinAt:0};
@@ -435,30 +437,88 @@ function makeDB(){const fam=famCode();if(!FB_PROJECT||!fam)return null;
   const val=d=>{try{return JSON.parse(d.fields.json.stringValue)}catch(e){return null}};
   return{
     doc:path=>({
-      get:async()=>{const r=await tm(base+path);if(r.status===404)return{exists:false,data:()=>null};if(!r.ok)throw new Error('http '+r.status);const d=await r.json();const v=val(d);return{exists:true,data:()=>v}},
+      get:async()=>{const r=await tm(base+path);if(r.status===404)return{exists:false,ut:null,data:()=>null};if(!r.ok)throw new Error('http '+r.status);const d=await r.json();const v=val(d);return{exists:true,ut:d.updateTime,data:()=>v}},
+      /* grava só se ninguém mexeu desde a leitura; devolve false se mexeram */
+      setSe:async(obj,ut)=>{const pre=ut?'currentDocument.updateTime='+encodeURIComponent(ut):'currentDocument.exists=false';const r=await tm(base+path+'?'+pre,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(obj)}}})});if(r.ok)return true;if([400,409,412].includes(r.status))return false;throw new Error('http '+r.status)},
       set:async obj=>{const r=await tm(base+path,{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({fields:{json:{stringValue:JSON.stringify(obj)}}})});if(!r.ok)throw new Error('http '+r.status)}
-    }),
-    collection:name=>({get:async()=>{const r=await tm(base+name+'?pageSize=50');if(!r.ok)throw new Error('http '+r.status);const j=await r.json();
-      return{docs:(j.documents||[]).map(d=>{const id=d.name.split('/').pop();const v=val(d);return{id,data:()=>v}})}}})
+    })
   }}
-let DB=null,dirty=new Set(),flushing=false,cfgDirty=false;
-function touch(p){p.updatedAt=Date.now();saveLocal();dirty.add(p.id);setTimeout(flush,1500)}
-async function flush(){if(!DB||flushing)return;flushing=true;try{for(const id of [...dirty]){dirty.delete(id);const p=S.profiles[id];if(p)await DB.doc('perfis/'+id).set(JSON.parse(JSON.stringify(p)))}
-  if(cfgDirty){cfgDirty=false;await DB.doc('config/geral').set({pin:S.pin,updatedAt:S.pinAt})}setSync('Salvo na nuvem')}catch(e){setSync('Salvo neste aparelho')}flushing=false;if(dirty.size)setTimeout(flush,1500)}
+/* Cada aparelho guarda a "base": como estava o perfil na última vez que combinou com a nuvem.
+   Mudou só aqui: envia. Mudou só na nuvem: recebe. Mudou nos dois (duas casas): junta os dois, nada se perde. */
+let DB;let enviando=false,puxou=false,esperando=null,tFlush=null,falhas=0;
+const copia=o=>JSON.parse(JSON.stringify(o));
+const igual=(a,b)=>JSON.stringify(ordena(a))===JSON.stringify(ordena(b));
+function ordena(o){if(!o||typeof o!=='object')return o;if(Array.isArray(o))return o.map(ordena);const r={};Object.keys(o).sort().forEach(k=>{r[k]=ordena(o[k])});return r}
+/* troca o conteúdo sem trocar o objeto, porque as telas abertas apontam para ele */
+function troca(p,novo){for(const k of Object.keys(p))delete p[k];Object.assign(p,copia(novo))}
+if(!S.base)S.base={};if(!S.pend)S.pend={};
+for(const id of['p1','p2'])if(!S.base[id])S.base[id]={antiga:true,...copia(S.profiles[id])};
+const SOMA=['pts','ene','ses','esc','moedas','n','ok','sus','caught','falhas'];
+/* b = base, l = local, r = nuvem */
+function junta(b,l,r,k,pai){
+ if(r===undefined||r===null)return l;if(l===undefined||l===null||igual(l,b))return r;if(igual(r,b))return l;
+ if(typeof l==='number'&&typeof r==='number'){
+  if(k==='moedas'&&b==null)return r;
+  if(SOMA.includes(k)||pai==='p5')return Math.max(0,r+l-(b||0));
+  if(k==='c'&&pai==='mir')return Math.max(0,Math.min(100,r+l-(b||0)));
+  return Math.max(l,r)}
+ if(Array.isArray(l)&&Array.isArray(r)){const B=Array.isArray(b)?b:[];
+  if(k==='err'||k==='errD'){const tem=(a,e)=>a.some(x=>x.lv===e.lv&&x.g===e.g);return r.filter(e=>tem(l,e)||!tem(B,e)).concat(l.filter(e=>!tem(r,e)&&!tem(B,e))).slice(-12)}
+  const vistos=new Set(r.concat(B).map(x=>x&&x.t).filter(Boolean));return r.concat(l.filter(x=>x&&x.t&&!vistos.has(x.t))).slice(-60)}
+ if(typeof l==='object'&&typeof r==='object'){const B=b&&typeof b==='object'?b:{},o={};
+  for(const q of new Set([...Object.keys(r),...Object.keys(l)]))o[q]=junta(B[q],l[q],r[q],q,k);
+  if(pai==='pw'){const m=(l.last||'')>=(r.last||'')?l:r;o.c=m.c;o.last=m.last}
+  return o}
+ return l}
+function juntaPerfil(b,l,r){if((l.rst||0)!==(r.rst||0))return copia((l.rst||0)>(r.rst||0)?l:r);
+ const o=copia(junta(b,l,r,'',''));
+ if(r.amigo&&!b.amigo)o.amigo=r.amigo;
+ o.last=(l.last||'')>(r.last||'')?l.last:r.last;
+ let n=0,d=o.last;while(d&&o.days[d]){n++;d=diaMais(d,-1)}
+ o.streak=Math.max(n,o.last===l.last?l.streak||0:0,o.last===r.last?r.streak||0:0);return o}
+const temNovo=id=>S.profiles[id].updatedAt!==(S.base[id].updatedAt||0)||(S.base[id].antiga&&S.profiles[id].updatedAt>0);
+/* devolve true se o perfil deste aparelho mudou com o que veio da nuvem */
+async function sincPerfil(id){let mudou=false;const doc=DB.doc('perfis/'+id);
+ for(let i=0;i<5;i++){const g=await doc.get();const v=g.data();if(g.exists&&!v)throw new Error('perfil ilegível na nuvem');
+  const p=S.profiles[id],r=v?fix(v,id==='p2'?1:0):null;let b=S.base[id];
+  if(r){
+   if(S.pend[id]&&S.pend[id].updatedAt===r.updatedAt)b=S.pend[id];
+   if(b.antiga&&(r.updatedAt||0)<=(b.updatedAt||0))b=r;
+   const aqui=p.updatedAt!==(b.updatedAt||0),la=r.updatedAt!==(b.updatedAt||0);
+   if(la){troca(p,aqui?{...juntaPerfil(b,p,r),updatedAt:Math.max(Date.now(),(r.updatedAt||0)+1)}:r);mudou=true}
+   S.base[id]=copia(r);delete S.pend[id];saveLocal();
+   if(p.updatedAt===r.updatedAt)return mudou}
+  else if(!p.updatedAt)return mudou;
+  const envio=copia(p);S.pend[id]=envio;saveLocal();
+  if(await doc.setSe(envio,g.ut)){S.base[id]=envio;delete S.pend[id];saveLocal();return mudou}}
+ throw new Error('outro aparelho gravando')}
+function agenda(ms){clearTimeout(tFlush);tFlush=setTimeout(()=>sincroniza(),ms)}
+function touch(p){p.updatedAt=Math.max(Date.now(),(p.updatedAt||0)+1);saveLocal();agenda(1500)}
+const flush=()=>sincroniza();
 const setSync=t=>{$('#sync').textContent=t};
-let cfgReady=false;const cfgDone=()=>{if(!cfgReady){cfgReady=true;if(view==='pais'&&!pinOk)render()}};setTimeout(cfgDone,6000);
-async function pullCloud(){const db=DB;if(!db)return;
-
-  try{const c=await db.doc('config/geral').get();if(c.exists){const v=c.data()||{};if((v.updatedAt||0)>(S.pinAt||0)){S.pin=String(v.pin||'');S.pinAt=v.updatedAt;saveLocal()}}}catch(e){}
-  
-  try{const t=setTimeout(()=>setSync('Salvo neste aparelho'),10000);const snap=await db.collection('perfis').get();clearTimeout(t);
-  for(const d of snap.docs){const r=d.data();if(!r||!S.profiles[d.id])continue;if((r.updatedAt||0)>(S.profiles[d.id].updatedAt||0))S.profiles[d.id]=fix(JSON.parse(JSON.stringify(r)),d.id==='p2'?1:0)}
-  saveLocal();setSync('Salvo na nuvem');if(['home','who','mapa'].includes(view))render()}catch(e){setSync('Salvo neste aparelho')}}
-(async()=>{await 0;DB=makeDB();if(!DB){cfgDone();setSync(famCode()?'Salvo neste aparelho':'Sem código da família: salvo só neste aparelho');return}await pullCloud();cfgDone()})();
-let lastPull=Date.now();function maybePull(){if(document.visibilityState==='hidden'||!DB)return;if(!['home','who','mapa'].includes(view))return;if(Date.now()-lastPull<20000)return;lastPull=Date.now();if(dirty.size){flush();return}pullCloud()}
-document.addEventListener('visibilitychange',maybePull);window.addEventListener('pageshow',maybePull);window.addEventListener('focus',maybePull);
+let cfgReady=false,pinLido=false;const cfgDone=()=>{if(!cfgReady){cfgReady=true;if(view==='pais'&&!pinOk)render()}};setTimeout(cfgDone,12500);
+async function sincPin(){const doc=DB.doc('config/geral');
+ if(S.pinNovo){const at=S.pinAt;await doc.set({pin:S.pin,updatedAt:at});if(S.pinAt===at)S.pinNovo=false;pinLido=true;saveLocal();return}
+ const c=await doc.get();if(c.exists){const v=c.data()||{};if((v.updatedAt||0)>(S.pinAt||0)){S.pin=String(v.pin||'');S.pinAt=v.updatedAt;saveLocal()}}else if(S.pin)await doc.set({pin:S.pin,updatedAt:S.pinAt||Date.now()});pinLido=true;cfgDone()}
+/* tudo=true lê também os perfis sem novidade aqui (ao abrir o app e ao voltar para ele) */
+let tudoDepois=false;
+async function sincroniza(tudo){if(!DB)return;if(enviando){if(tudo)tudoDepois=true;else agenda(1500);return}enviando=true;clearTimeout(tFlush);let mudou=false,erro=false;
+ if(tudo||S.pinNovo)try{await sincPin()}catch(e){erro=true}
+ for(const id of['p1','p2'])if(tudo||temNovo(id))try{if(await sincPerfil(id))mudou=true}catch(e){erro=true}
+ enviando=false;const eraPrimeira=!puxou;puxou=true;falhas=erro?falhas+1:0;setSync(erro?'Salvo neste aparelho':'Salvo na nuvem');
+ if(esperando&&eraPrimeira&&view==='who'){const id=esperando;esperando=null;render();const b=app.querySelector('button.p[data-id="'+id+'"]');if(b)b.onclick()}
+ else if(mudou&&(['home','who','mapa'].includes(view)||(view==='pais'&&pinOk&&!$('#dlg').firstChild)))render();
+ if(tudoDepois){tudoDepois=false;return sincroniza(true)}
+ if(erro)agenda(Math.min(120000,10000*falhas));else if(temNovo('p1')||temNovo('p2')||S.pinNovo)agenda(1500)}
+const pullCloud=()=>sincroniza(true);
+(async()=>{await 0;DB=makeDB();if(!DB){pinLido=true;cfgDone();setSync(famCode()?'Salvo neste aparelho':'Sem código da família: salvo só neste aparelho');return}await pullCloud();cfgDone()})();
+let lastPull=Date.now();function maybePull(){if(!DB)return;if(document.visibilityState==='hidden'){if(temNovo('p1')||temNovo('p2'))flush();return}if(Date.now()-lastPull<20000)return;lastPull=Date.now();pullCloud()}
+document.addEventListener('visibilitychange',maybePull);window.addEventListener('pageshow',maybePull);window.addEventListener('focus',maybePull);window.addEventListener('online',()=>{if(DB)pullCloud()});
 
 const P=()=>S.profiles[S.active];
+const diaMais=(d,n)=>{const[a,b,c]=d.split('-').map(Number);const x=new Date(a,b-1,c+n);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
+/* dias seguidos de verdade: zera se passou um dia inteiro sem treino */
+const seguidos=p=>p.last&&p.last>=diaMais(today(),-1)?p.streak:0;
 function lvStats(p,lv){const h=(p.hist[lv]||[]);const last=h.slice(-10);const clean=last.filter(x=>x.ok&&!x.h).length;const days=new Set(last.map(x=>x.d)).size;return{n:h.length,last:last.length,clean,days,ready:last.length>=10&&clean>=8&&days>=2}}
 function rank(p){const t=[0,40,100,200,350,550,800,1100];const nm=['Recruta','Soldado','Cabo','3º Sargento','2º Sargento','1º Sargento','Subtenente','Aspirante'];let i=0;while(i<t.length-1&&p.pts>=t[i+1])i++;return{nm:nm[i],next:t[i+1]||null,cur:t[i]}}
 
@@ -481,7 +541,7 @@ const poder=p=>{let i=0;while(i<PODERES.length-1&&p.ene>=PODERES[i+1][0])i++;ret
 const PARTES=['a Lona','os Trapézios','o Picadeiro','o Canhão Humano','o Grande Espetáculo'];
 const VILOES=['Meio-a-Meio','Divide-Só-Em-Cima','Quase-Soma','Esquece-o-Resto','Doutor Quase'];
 /* roteiro: cada fala = [personagem, texto]. Personagens: kid, amigo, bolota, quase, nar */
-function roteiro(p,kind,lv){const A=AMIGOS[p.amigo]||'Amigo',K=p.name;
+function roteiro(p,kind,lv){if(lv>10)return DET.roteiro(p,kind,lv,kind==='fim'&&lvStats(p,lv).ready);const A=AMIGOS[p.amigo]||'Amigo',K=p.name;
  if(kind==='multi')return[['nar','O Multiverso tem um monte de mundos. Em todos eles, a matemática segura as coisas no lugar.'],['quase','Hahaha! Eu sou o Doutor Quase. Minha gangue vai bagunçar a matemática de todos os mundos. Quase certo é o meu tipo de certo!'],['amigo',`${K}, você é um Saltador: consegue pular de um mundo para outro. Mas só salta quem DOMINA a matemática do mundo onde está.`],['kid','E onde a gente começa?'],['amigo','No Mundo do Circo. Pega o caderno: lá a gente pensa no papel.']];
  if(kind==='intro'){const I=[
   [['bolota','Socorro! Sou o Bolota, dono do circo. Sim, de pijama: a Gangue me acordou no meio da noite!'],['quase','Meu capanga Meio-a-Meio cortou a lona em 2 pedaços: um gigante e um nanico. Cada um é metade. Hahaha!'],['amigo','Isso não é metade nem aqui nem na China. Fração só existe com partes IGUAIS.'],['bolota','Então me ajudem a contar direito as partes da lona, por favor!']],
@@ -494,11 +554,11 @@ function roteiro(p,kind,lv){const A=AMIGOS[p.amigo]||'Amigo',K=p.name;
   [['quase',`Voltou, ${K}? Hoje você vai errar pelo menos uma. Hahaha!`],['amigo','Errar faz parte. O que não vale é chutar. Conta no papel!']],
   [['bolota','Trouxe café... digo, chocolate quente. Vamos treinar?'],['amigo','Cada acerto sem dica me deixa mais forte. Com dica eu só fico... feliz.']],
   [['amigo','Lembra: a pressa é amiga da Gangue do Quase.'],['kid','Então hoje eu vou devagar e certo.']]];return pool[(p.ses+lv)%pool.length]}
- if(kind==='fim'){return lvStats(p,lv).ready?[['bolota',`Você está pronto para recuperar ${PARTES[lv-1]}!`],['amigo','Agora mostra o caderno para o responsável. É ele quem libera a próxima parte.']]:[['bolota',`Mais um pedaço d${PARTES[lv-1].startsWith('a ')?'a':'o'} ${PARTES[lv-1].slice(2)} no lugar. Amanhã tem mais!`],['amigo','A Gangue do Quase odeia quem treina todo dia. Até amanhã, Saltador.']]}
- if(kind==='parte'){return[['bolota',`VIVA! ${PARTES[lv-1].replace(/^./,c=>c.toUpperCase())} voltou a funcionar!`],['quase',lv<5?`Grrr... o ${VILOES[lv-1]} perdeu. Mas a próxima parte é mais difícil!`:'NÃO! Meu plano no Circo falhou... mas o Multiverso é grande!'],['amigo',lv<5?'Próxima missão desbloqueada!':'Você dominou o Circo! O salto para outro mundo vem aí.']]}
+ if(kind==='fim'){return lvStats(p,lv).ready?[['bolota',`Você está pronto para recuperar ${PARTES[lv-1]}!`],['amigo','Agora mostra o caderno para o responsável. É ele quem libera a próxima parte.']]:[['bolota',`Mais um pedaço d${PARTES[lv-1]} no lugar. Amanhã tem mais!`],['amigo','A Gangue do Quase odeia quem treina todo dia. Até amanhã, Saltador.']]}
+ if(kind==='parte'){return[['bolota',`VIVA! ${PARTES[lv-1].replace(/^./,c=>c.toUpperCase())} ${lv===2?'voltaram':'voltou'} a funcionar!`],['quase',lv<5?`Grrr... o ${VILOES[lv-1]} perdeu. Mas a próxima parte é mais difícil!`:'NÃO! Meu plano no Circo falhou... mas o Multiverso é grande!'],['amigo',lv<5?'Próxima missão desbloqueada!':'Você dominou o Circo! O Mundo dos Detetives está aberto no mapa.']]}
  return[]}
-function charSvg(p,k){return k==='kid'?kidP(p):k==='amigo'?CH[p.amigo||'robo']():k==='bolota'?CH.bolota():k==='quase'?CH.quase():''}
-function nomeDe(p,k){return{kid:p.name,amigo:AMIGOS[p.amigo]||'Amigo',bolota:'Bolota',quase:'Doutor Quase',nar:'Narrador'}[k]}
+function charSvg(p,k){return k==='kid'?kidP(p):k==='amigo'?CH[p.amigo||'robo']():k==='bolota'?CH.bolota():k==='lupita'?CH.lupita():k==='quase'?CH.quase():''}
+function nomeDe(p,k){return{kid:p.name,amigo:AMIGOS[p.amigo]||'Amigo',bolota:'Bolota',lupita:'Inspetora Lupita',quase:'Doutor Quase',nar:'Narrador'}[k]}
 
 
 /* ---------- PODERES: pré-requisitos de anos anteriores ---------- */
@@ -515,6 +575,17 @@ const LVPW={1:['tab','div'],2:['tab','mdc'],3:['mmc','tab','div'],4:['div','adsu
 /* etapas que são SÓ conta básica (o raciocínio de frações já foi feito na etapa anterior): erro aqui aponta para o poder */
 const PWSTEP={4:[[null,'adsub',null,'adsub'],[null,null,'tab'],[null,null]],
  5:[[null,null,'tab'],[null,null,null,null,'adsub'],['dec',null,'adsub',null],[null,null,null,'tab'],[null,null]]};
+/* ---------- mundos: o Circo usa os níveis 1 a 5; os Detetives, 11 a 15 (conteúdo em detetives.js) ---------- */
+let DET=null;try{DET=window.MUNDO_DET?window.MUNDO_DET({R,pick,gcd,lcm,red,A,I,RA,RS,RM,RD,fx,SV,TX,BR,CHIPS,STACK,FC,NOMES,AMIGOS,st}):null}catch(e){DET=null}
+if(DET){Object.assign(G,DET.G);Object.assign(AULA,DET.AULA);Object.assign(LVPW,DET.LVPW);Object.assign(PWSTEP,DET.PWSTEP);CH.lupita=DET.girafa}
+const MUNDOS={
+ circo:{nome:'Mundo do Circo',guia:'bolota',LV,base:0,volta:'Voltar ao circo',unl:p=>p.unl,txt:'A Gangue do Quase bagunçou as frações do circo. Cada nível recupera uma parte.'},
+ det:{nome:'Mundo dos Detetives',guia:'lupita',LV:DET?DET.LV:[],base:10,volta:'Voltar à Cidade Esquisita',unl:p=>p.det||0,txt:'A Gangue do Quase sumiu com as sobras e embaralhou as pistas da Cidade Esquisita. Cada fase resolve um caso.'}};
+const mundoDe=lv=>lv>10?MUNDOS.det:MUNDOS.circo,lvl=lv=>mundoDe(lv).LV[(lv-1)%10],parteDe=lv=>lv>10?DET.PARTES[lv]:PARTES[lv-1],vilaoDe=lv=>lv>10?DET.VILOES[lv]:VILOES[lv-1];
+const recuperadas=(p,W)=>Math.min(5,Math.max(0,W.unl(p)-1)+(W.unl(p)===5&&lvStats(p,W.base+5).ready?1:0));
+/* erros dos Detetives ficam em lista própria: um aparelho com a versão antiga aberta não conhece os níveis 11 a 15 */
+const errDe=(p,lv)=>lv>10?p.errD:p.err;
+let W=MUNDOS.circo;
 const dDiff=(a,b)=>Math.round((new Date(b)-new Date(a))/864e5);
 function eff(p,k){const w=p.pw[k];if(!w||w.c==null)return null;return Math.max(0,w.c-2*Math.max(0,dDiff(w.last||today(),today())))}
 function charge(p,k,delta,set){const w=p.pw[k]||(p.pw[k]={c:null,last:'',sus:0,n:0,ok:0});const base=eff(p,k);w.c=Math.max(0,Math.min(100,set!=null?set:(base==null?50:base)+delta));w.last=today()}
@@ -627,16 +698,16 @@ function qgIcon(){return`<svg viewBox="0 0 76 76"><path d="M8 34 L38 10 L68 34" 
 /* ---------- vistas ---------- */
 let view='who',ses=null;
 const app=$('#app');
-function render(){const p=P();const who=$('#who');who.hidden=!p;if(p){who.textContent=p.name+' · trocar'}
+function render(){const p=P();if(p&&!p.amigo&&!['who','amigo','pais'].includes(view)){view='amigo';ses=null}const who=$('#who');who.hidden=!p;if(p){who.textContent=p.name+' · trocar'}
   ({who:vWho,amigo:vAmigo,cena:vCena,mapa:vMapa,home:vHome,ex:vEx,q:vQ,end:vEnd,aula:vAula,pais:vPais,aviso:vAviso,pq:vPq,dreno:vDreno,pfim:vPfim,sala:vSala,qg:vQg}[view]||vWho)();window.scrollTo(0,0)}
 $('#who').onclick=()=>{view='who';ses=null;render()};
 
 function vWho(){if(!famCode()){app.innerHTML=`<h2 style='font-size:30px;margin:6px 0 8px'>Falta o link da família</h2><p>Este app guarda o progresso de cada família separado. Abra o link que você recebeu (ele termina com <b>?f=</b> e um código) e depois adicione à Tela de Início.</p>`;return}app.innerHTML=`<h2 style="font-size:34px;margin:6px 0 4px">Quem vai saltar hoje?</h2><p class="mut">Sessão de cerca de 20 minutos. Separe o caderno e um lápis.</p>
- <div class="prof">${Object.values(S.profiles).map(p=>`<button class="p" data-id="${p.id}"><div style="display:flex;justify-content:center;height:84px">${kidP(p).replace('<svg','<svg width="60" height="72"')}${p.amigo?CH[p.amigo]().replace('<svg','<svg width="60" height="72"'):''}</div><b>${esc(p.name)}</b><div class="mut">${p.amigo?esc(AMIGOS[p.amigo]):'Ainda sem amigo'} · ${p.streak} dia(s) seguidos</div></button>`).join('')}</div>
+ <div class="prof">${Object.values(S.profiles).map(p=>`<button class="p" data-id="${p.id}"><div style="display:flex;justify-content:center;height:84px">${kidP(p).replace('<svg','<svg width="60" height="72"')}${p.amigo?CH[p.amigo]().replace('<svg','<svg width="60" height="72"'):''}</div><b>${esc(p.name)}</b><div class="mut">${p.amigo?esc(AMIGOS[p.amigo]):'Ainda sem amigo'} · ${seguidos(p)} dia(s) seguidos</div></button>`).join('')}</div>
  <div style="margin-top:16px"><button class="btn ghost" id="toPais">Área do responsável</button></div>`;
- app.querySelectorAll('button.p').forEach(b=>b.onclick=()=>{S.active=b.dataset.id;saveLocal();const p=P();
+ app.querySelectorAll('button.p').forEach(b=>b.onclick=()=>{const w=S.profiles[b.dataset.id];if(DB!==null&&!puxou&&!w.updatedAt){esperando=b.dataset.id;setSync('Buscando o progresso…');return}S.active=b.dataset.id;saveLocal();const p=P();
   if(!p.amigo){view='amigo';render()}else if(!p.seen.multi)cenaGo('multi',0,()=>{P().seen.multi=1;touch(P());view='mapa';render()});else{view='mapa';render()}});
- $('#toPais').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render()}}
+ $('#toPais').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render();pullCloud()}}
 
 function vAmigo(){const p=P();app.innerHTML=`<h2 style="font-size:32px;margin:6px 0 4px">Escolha seu amigo de viagem</h2><p class="mut">Ele salta com você pelos mundos e fica mais forte a cada acerto <b>sem dica</b>. Cada Saltador tem o seu.</p>
  <div class="pals">${Object.keys(AMIGOS).map(k=>`<button data-a="${k}">${CH[k]()}<br><b>${AMIGOS[k]}</b><div class="mut">${AMIGOD[k]}</div></button>`).join('')}</div>`;
@@ -645,7 +716,7 @@ function vAmigo(){const p=P();app.innerHTML=`<h2 style="font-size:32px;margin:6p
 let cena=null;
 function cenaGo(kind,lv,next){const p=P();cena={lines:roteiro(p,kind,lv),i:0,next,kind,lv};view='cena';render()}
 function vCena(){const p=P();const L=cena.lines;const cur=L[cena.i][0];const who=[...new Set(L.map(x=>x[0]).filter(k=>k!=='nar'))];
- const tit={multi:'O Multiverso',intro:'Mundo do Circo · '+(PARTES[cena.lv-1]||''),sessao:'Antes de começar',fim:'Fim da missão',parte:'Parte recuperada!'}[cena.kind];
+ const tit={multi:'O Multiverso',intro:cena.lv?mundoDe(cena.lv).nome+' · '+parteDe(cena.lv):'',salto:'O salto para outro mundo',sessao:'Antes de começar',fim:'Fim da missão',parte:'Parte recuperada!'}[cena.kind];
  app.innerHTML=`<div class="note">História</div><h2 style="font-size:30px;margin-bottom:10px">${tit}</h2>
  <div class="scene">${who.map(k=>`<div class="ch ${k===cur?'on':''}">${charSvg(p,k)}<span>${esc(nomeDe(p,k))}</span></div>`).join('')}</div>
  <div class="lines">${L.map((x,i)=>`<p class="${i>cena.i?'hid':''} ${x[0]==='quase'?'vil':''}"><b>${esc(nomeDe(p,x[0]))}:</b> ${x[1]}</p>`).join('')}</div>
@@ -655,8 +726,8 @@ function vCena(){const p=P();const L=cena.lines;const cur=L[cena.i][0];const who
 function worldIcon(kind){if(kind==='circo')return`<svg viewBox="0 0 76 76"><path d="M8 66 L38 12 L68 66 Z" fill="#c8102e" opacity=".85"/><path d="M38 12 L30 66 M38 12 L46 66" stroke="#fff" stroke-width="3"/><path d="M38 12 V4 L50 8 L38 12" fill="#e0a516"/><path d="M4 66 H72" ${st}/></svg>`;
  if(kind==='det')return`<svg viewBox="0 0 76 76"><path d="M30 70 V30 L22 10 M30 30 L40 26" ${st}/><circle cx="44" cy="22" r="10" ${st}/><circle cx="40" cy="21" r="4" ${st}/><circle cx="50" cy="21" r="4" ${st}/><path d="M24 70 L30 50 L36 70" ${st}/></svg>`;
  return`<svg viewBox="0 0 76 76"><path d="M24 30 C24 14 52 14 52 30 Z" fill="#e0a516" stroke="currentColor" stroke-width="2"/><path d="M30 16 C28 4 26 2 24 2 M46 16 C48 4 50 2 52 2" ${st}/><circle cx="38" cy="40" r="12" ${st}/><path d="M38 52 V64 M30 72 L38 64 L46 72" ${st}/></svg>`}
-function vMapa(){const p=P();const pw=poder(p);const parts=Math.min(5,p.unl-1)+(lvStats(p,5).ready?1:0);
- app.innerHTML=`<div class="card pop"><div class="hd"><div style="display:flex;gap:8px;align-items:center">${CH[p.amigo]().replace('<svg','<svg width="64" height="76"')}<div><b style="font-size:18px">${esc(AMIGOS[p.amigo])}</b><div class="mut">Poder: <b>${pw.nm}</b></div></div></div><div style="text-align:right"><div class="big">${p.streak}</div><div class="mut">dia(s) seguidos</div></div></div>
+function vMapa(){const p=P();const pw=poder(p);const parts=recuperadas(p,MUNDOS.circo),detOk=DET&&p.det>0;
+ app.innerHTML=`<div class="card pop"><div class="hd"><div style="display:flex;gap:8px;align-items:center">${CH[p.amigo]().replace('<svg','<svg width="64" height="76"')}<div><b style="font-size:18px">${esc(AMIGOS[p.amigo])}</b><div class="mut">Poder: <b>${pw.nm}</b></div></div></div><div style="text-align:right"><div class="big">${seguidos(p)}</div><div class="mut">dia(s) seguidos</div></div></div>
  ${pw.next?`<div class="mut">Energia ${p.ene} · faltam ${pw.next-p.ene} acertos sem dica para o próximo poder</div><div class="bar"><i style="width:${Math.round((p.ene-PODERES[pw.i][0])/(pw.next-PODERES[pw.i][0])*100)}%"></i></div>`:'<div class="mut">Poder máximo!</div>'}
  <div class="mut" style="margin-top:8px">${p.pts} pontos de dedicação · ${p.esc} escudo(s)</div>
  <div class="hd" style="margin:12px 0 0;padding-top:10px;border-top:1px solid var(--line)"><div><b>Espelho da Verdade</b><div class="mut">O único poder que o Doutor Quase não copia. ${p.mir.caught} erro(s) desmascarado(s).</div></div>${batt(p.mir.c)}</div></div>
@@ -666,29 +737,36 @@ function vMapa(){const p=P();const pw=poder(p);const parts=Math.min(5,p.unl-1)+(
  <div class="worlds">
  <button class="world" id="qgb" style="border-color:var(--gold)">${qgIcon()}<div><h3>QG dos Saltadores</h3><div class="mut">O espaço da dupla. Você tem <b>${moedasDe(p)} ✦</b> para construir.</div></div></button>
  <button class="world" id="circo">${worldIcon('circo')}<div><h3>Mundo do Circo</h3><div class="mut">Frações e porcentagem · com o elefante Bolota, de pijama</div><span class="tag go">${parts}/5 partes recuperadas</span></div></button>
- <button class="world lock" disabled>${worldIcon('det')}<div><h3>Mundo dos Detetives</h3><div class="mut">Divisibilidade, restos e lógica · com a girafa de óculos</div><span class="tag">Trancado: domine o Circo para saltar</span></div></button>
+ <button class="world${detOk?'':' lock'}" id="det" ${detOk?'':'disabled'}>${worldIcon('det')}<div><h3>Mundo dos Detetives</h3><div class="mut">Divisibilidade, restos e lógica · com a girafa de óculos</div>${detOk?`<span class="tag go">${recuperadas(p,MUNDOS.det)}/5 casos resolvidos</span>`:'<span class="tag">Trancado: domine o Circo para saltar</span>'}</div></button>
  <button class="world lock" disabled>${worldIcon('exp')}<div><h3>Mundo da Expedição</h3><div class="mut">Medidas e geometria · com o coelho de capacete</div><span class="tag">Trancado</span></div></button>
  </div><button class="btn ghost" id="toPais2" style="margin-top:14px">Área do responsável</button><p class="mut" style="margin-top:12px">Em breve: fendas que misturam mundos e o confronto final com o Doutor Quase (simulado da prova).</p>`;
- $('#toPais2').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render()};$('#sala').onclick=()=>{view='sala';render()};$('#qgb').onclick=qgOpen;$('#braco').onclick=()=>{view='sala';render()};$('#circo').onclick=()=>{const done=p.unl-1,seen=p.seen.partes||0;if(done>seen){const lv=seen+1;cenaGo('parte',lv,()=>{P().seen.partes=lv;touch(P());view='home';render()})}else{view='home';render()}}}
+ $('#toPais2').onclick=()=>{view='pais';pinOk=false;pinBuf='';pinNew='';render();pullCloud()};$('#sala').onclick=()=>{view='sala';render()};$('#qgb').onclick=qgOpen;$('#braco').onclick=()=>{view='sala';render()};$('#det').onclick=detGo;$('#circo').onclick=()=>{W=MUNDOS.circo;const done=p.unl-1,seen=p.seen.partes||0;if(done>seen){const lv=seen+1;cenaGo('parte',lv,()=>{P().seen.partes=lv;touch(P());view='home';render()})}else{view='home';render()}}}
+
+/* entrada nos Detetives: na 1ª vez, a despedida do Circo e o salto; depois, a cena de cada caso resolvido */
+function detGo(){const p=P();W=MUNDOS.det;const casa=()=>{view='home';render()};
+ const salto=()=>cenaGo('salto',11,()=>{P().seen.salto=1;touch(P());casa()});
+ if(!p.seen.salto){if((p.seen.partes||0)<5&&p.unl>5)cenaGo('parte',5,()=>{P().seen.partes=5;touch(P());salto()});else salto();return}
+ const done=p.det-1,seen=p.seen.partesD||0;if(done>seen)cenaGo('parte',11+seen,()=>{P().seen.partesD=seen+1;touch(P());casa()});else casa()}
 
 function insignia(n,state){const fill=state==='lock'?'none':state==='done'?'#11804a':state==='ready'?'#e0a516':'#c8102e';const tc=state==='lock'?'currentColor':'#fff';
  return`<svg class="ins" viewBox="0 0 58 58" aria-hidden="true"><path d="M29 3 L52 12 V30 C52 43 41 52 29 56 C17 52 6 43 6 30 V12 Z" fill="${fill}" stroke="${state==='lock'?'currentColor':fill}" stroke-width="2.5" opacity="${state==='lock'?.45:1}"/><text x="29" y="38" text-anchor="middle" font-family="Saira Condensed" font-weight="800" font-size="24" fill="${tc}" opacity="${state==='lock'?.6:1}">${n}</text></svg>`}
 
-function vHome(){const p=P();const done=p.days[today()];const errN=p.err.length;
- app.innerHTML=`<button class="lnk" id="vm">‹ Mapa do Multiverso</button><h2 style="font-size:32px;margin:0 0 4px">Mundo do Circo</h2>
- <p class="mut" style="margin:0 0 12px">A Gangue do Quase bagunçou as frações do circo. Cada nível recupera uma parte.</p>
- <p class="mut" style="margin:0 0 16px">Escolha a fase e toque em <b>Começar missão</b> dentro dela. Cada missão tem ${errN?`${Math.min(errN,2)} revisão(ões) de erro, `:''}aula com desenhos, exemplo resolvido e 5 questões daquela fase.</p>
- <div class="trail">${LV.map(L=>{const st=lvStats(p,L.n);const state=L.n>p.unl?'lock':L.n<p.unl?'done':st.ready?'ready':'go';const cur=(p.cur||p.unl)===L.n;
-  return`<div class="lvl">${insignia(L.n,state)}<div class="tx"><h3>${PARTES[L.n-1].replace(/^./,c=>c.toUpperCase())}</h3><div class="mut"><b>${L.nome}.</b> ${L.obj} Vilão: ${VILOES[L.n-1]}.</div>
+function vHome(){const p=P();const U=W.unl(p),errN=errDe(p,W.base+1).length;
+ app.innerHTML=`<button class="lnk" id="vm">‹ Mapa do Multiverso</button><h2 style="font-size:32px;margin:0 0 4px">${W.nome}</h2>
+ <p class="mut" style="margin:0 0 12px">${W.txt}</p>
+ <p class="mut" style="margin:0 0 16px">Escolha a fase e toque em <b>Começar missão</b> dentro dela. Cada missão tem ${errN?`${Math.min(errN,2)} revisão(ões) de erro, `:''}aula com desenhos, exemplo resolvido e as questões daquela fase.</p>
+ <div class="trail">${W.LV.map(L=>{const f=L.n-W.base,st=lvStats(p,L.n);const state=f>U?'lock':f<U?'done':st.ready?'ready':'go';
+  return`<div class="lvl">${insignia(f,state)}<div class="tx"><h3>${parteDe(L.n).replace(/^./,c=>c.toUpperCase())}</h3><div class="mut"><b>${L.nome}.</b> ${L.obj} Vilão: ${vilaoDe(L.n)}.</div>
   ${state==='lock'?'<span class="tag">Bloqueado</span>':state==='done'?'<span class="tag done">Recuperado</span>':state==='ready'?'<span class="tag ready">Pronto: mostre o caderno ao responsável</span>':'<span class="tag go">Em missão</span>'}
-  ${state!=='lock'?`<div class="mut" style="margin-top:4px">Últimas ${st.last}: ${st.clean} certas sem dica${st.last?` · ${st.days} dia(s)`:''}</div><button class="btn${state==='done'?' sec':''}" data-go="${L.n}" style="margin-top:10px">Começar missão da fase ${L.n}</button><button class="lnk" data-aula="${L.n}">Ver a aula da fase ${L.n}</button>`:`<button class="btn" disabled style="margin-top:10px;opacity:.45;cursor:not-allowed">Fase ${L.n} bloqueada</button>`}</div></div>`}).join('')}</div>
+  ${state!=='lock'?`<div class="mut" style="margin-top:4px">Últimas ${st.last}: ${st.clean} certas sem dica${st.last?` · ${st.days} dia(s)`:''}</div><button class="btn${state==='done'?' sec':''}" data-go="${L.n}" style="margin-top:10px">Começar missão da fase ${f}</button><button class="lnk" data-aula="${L.n}">Ver a aula da fase ${f}</button>`:`<button class="btn" disabled style="margin-top:10px;opacity:.45;cursor:not-allowed">Fase ${f} bloqueada</button>`}</div></div>`}).join('')}</div>
  <div class="card"><p class="mut" style="margin:0">Para recuperar uma parte: 8 de 10 certas <b>sem dica</b>, em pelo menos 2 dias diferentes. Depois o responsável confere o caderno e libera a próxima.</p></div>`;
- app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=+b.dataset.go;if(n>p.unl)return;p.cur=n;touch(p);start(n)});$('#vm').onclick=()=>{view='mapa';render()};
-  app.querySelectorAll('[data-aula]').forEach(b=>b.onclick=()=>{aulaRev={lv:+b.dataset.aula,txt:'Voltar ao circo',back:()=>{view='home';render()}};view='aula';render()})}
+ app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const n=+b.dataset.go;if(n-W.base>U)return;if(n<10)p.cur=n;touch(p);start(n)});$('#vm').onclick=()=>{view='mapa';render()};
+  app.querySelectorAll('[data-aula]').forEach(b=>b.onclick=()=>{aulaRev={lv:+b.dataset.aula,txt:W.volta,back:()=>{view='home';render()}};view='aula';render()})}
 
 function start(lv){const p=P();moedasDe(p);const list=[];
- p.err.slice(0,2).forEach(e=>list.push({...gen(e.lv,e.lv===5?nextP5(p):e.g),rev:true}));
- if(lv===5){const order=[...P5.keys()].sort((a,b)=>(p.p5[a]||0)-(p.p5[b]||0));order.forEach(i=>list.push(gen(5,i)))}
+ errDe(p,lv).slice(0,2).forEach(e=>list.push({...gen(e.lv,e.g),rev:true}));const jaVai=list.filter(q=>q.lv===5).map(q=>q.g);
+ if(lv===5){const order=[...P5.keys()].sort((a,b)=>(p.p5[a]||0)-(p.p5[b]||0));order.filter(i=>!jaVai.includes(i)).forEach(i=>list.push(gen(5,i)))}
+ else if(lv===15){const rev=list.filter(q=>q.lv===15).map(q=>q.g);DET.P5.map((_,i)=>i).filter(i=>!rev.includes(i)).sort((a,b)=>(p.p5['d'+a]||0)-(p.p5['d'+b]||0)).slice(0,4).forEach(i=>list.push(gen(15,i)))}
  else for(let i=0;i<5;i++)list.push(gen(lv));
  ses={lv,list,i:0,step:0,inp:'',hint:false,res:[],exStep:0,wrong:false,tries:0,pts:0,ene:0};const first=!p.seen['i'+lv];
  cenaGo(first?'intro':'sessao',lv,()=>{if(first){const pp=P();pp.seen['i'+lv]=1;touch(pp)}view='aviso';render()})}
@@ -720,7 +798,7 @@ function pCheck(){const p=P();const q=ps.list[ps.i];const v=parse(ps.inp);if(!v)
  if(ps.kind==='teste'){if(ok){charge(p,q.k,0,Math.max(eff(p,q.k)??0,70)+15)}else{charge(p,q.k,0,Math.min(eff(p,q.k)??40,35));ps.bad.push(q.k)}}
  else charge(p,q.k,ok?12:-6);
  if(ok)ps.ok++;touch(p);
- ps.fb=`<div class="fb ${ok?'ok':'bad'}">${ok?'Certo!':'Não. O resultado é <b>'+fmtA({v:q.a})+'</b>. Refaça no caderno para achar onde errou.'}</div><button class="btn" id="pc" style="margin-top:12px">Continuar</button>`;pAns()}
+ ps.fb=`<div class="fb ${ok?'ok':'bad'}">${ok?'Certo!':'Não. O resultado é <b>'+(q.k==='dec'?num((q.a[0]/q.a[1]).toFixed(2)):fmtA({v:q.a}))+'</b>. Refaça no caderno para achar onde errou.'}</div><button class="btn" id="pc" style="margin-top:12px">Continuar</button>`;pAns()}
 function pNext(){const p=P();ps.fb='';ps.inp='';ps.i++;
  if(ps.i<ps.list.length){vPq();return}
  if(ps.kind==='teste'){if(!ps.bad.length){view='pfim';render();return}view='dreno';render();return}
@@ -728,7 +806,7 @@ function pNext(){const p=P();ps.fb='';ps.inp='';ps.i++;
  view='pfim';render()}
 function vDreno(){const p=P();const k=ps.bad[0];const after=ps.after;
  app.innerHTML=`<div class="scene"><div class="ch on">${CH.quase()}<span>Doutor Quase</span></div><div class="ch on">${kidP(p)}<span>${esc(p.name)}</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
- <div class="lines"><p class="vil"><b>Doutor Quase:</b> Hahaha! Drenei seu poder de <b>${PW[k].nm}</b>! Sem ele você não passa da missão.</p><p><b>${esc(AMIGOS[p.amigo])}:</b> Calma. Muitas vezes o problema não é a fração, é essa conta. Vamos recarregar na Sala de Treinamento: são poucas contas.</p></div>
+ <div class="lines"><p class="vil"><b>Doutor Quase:</b> Hahaha! Drenei seu poder de <b>${PW[k].nm}</b>! Sem ele você não passa da missão.</p><p><b>${esc(AMIGOS[p.amigo])}:</b> Calma. Muitas vezes o problema não é a matéria nova, é essa conta. Vamos recarregar na Sala de Treinamento: são poucas contas.</p></div>
  <button class="btn" id="sala">Ir para a Sala de Treinamento</button>`;
  $('#sala').onclick=()=>trainGo(k,after)}
 function vPfim(){const p=P();const after=ps.after;const k=ps.k;
@@ -742,27 +820,25 @@ function vSala(){const p=P();const all=Object.keys(PW);
  ${all.map(k=>{const c=eff(p,k);return`<div class="card" style="padding:14px"><div class="hd" style="margin:0"><div style="display:flex;gap:10px;align-items:center">${gemSvg(k,c,36)}<div><b style="font-size:17px">${PW[k].nm}</b><div class="mut">${pwStatus(c)}${(p.pw[k]&&p.pw[k].sus)?` · ${p.pw[k].sus} erro(s) na missão ligados a ele`:''}</div></div></div>${batt(c)}</div><button class="btn sec" data-k="${k}" style="margin-top:10px">Recarregar</button></div>`}).join('')}`;
  $('#vm').onclick=()=>{view='mapa';render()};app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ses=null;trainGo(b.dataset.k,()=>{view='sala';render()})})}
 
-function nextP5(p){return[...P5.keys()].sort((a,b)=>(p.p5[a]||0)-(p.p5[b]||0))[0]}
-
-function vEx(){const p=P(),lv=ses.lv,A=AULA[lv],L=LV[lv-1];
+function vEx(){const p=P(),lv=ses.lv,A=AULA[lv],L=lvl(lv);
  if(ses.card==null){ses.exI=(p.ses||0)%A.ex.length;ses.card=p.seen['a'+lv]?A.cards.length:0;ses.exStep=0}
  if(ses.card<A.cards.length){const c=A.cards[ses.card],last=ses.card===A.cards.length-1;
-  app.innerHTML=`<div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Entenda a ideia</h2>
+  app.innerHTML=`<div class="note">Fase ${L.f||L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Entenda a ideia</h2>
   <div class="prog">${A.cards.map((_,i)=>`<i class="${i<=ses.card?'d':''}"></i>`).join('')}</div>${cardHtml(c)}
   <p class="mut">Ideia ${ses.card+1} de ${A.cards.length}. Olhe o desenho com calma antes de seguir.</p>
   <button class="btn" id="nc">${last?'Ver o exemplo resolvido':'Próxima ideia'}</button>${ses.card>0?'<button class="btn sec" id="pc">Voltar uma ideia</button>':''}`;
   $('#nc').onclick=()=>{if(last){p.seen['a'+lv]=1;touch(p)}ses.card++;vEx();window.scrollTo(0,0)};const pc=$('#pc');if(pc)pc.onclick=()=>{ses.card--;vEx();window.scrollTo(0,0)};return}
  const E=A.ex[ses.exI%A.ex.length],s=E.s;
- app.innerHTML=`<div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:10px">Exemplo resolvido</h2>
+ app.innerHTML=`<div class="note">Fase ${L.f||L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:10px">Exemplo resolvido</h2>
  ${exHtml(E,ses.exStep)}
- ${ses.exStep<s.length-1?'<button class="btn sec" id="nx">Mostrar o próximo passo</button><p class="mut" style="text-align:center">Antes de tocar, tente adivinhar o próximo passo.</p>':'<p class="mut">Copie este exemplo no caderno, com a data de hoje, <b>e desenhe a barra</b> como no exemplo. Depois comece as questões.</p><button class="btn" id="st">Começar as questões</button>'}
+ ${ses.exStep<s.length-1?'<button class="btn sec" id="nx">Mostrar o próximo passo</button><p class="mut" style="text-align:center">Antes de tocar, tente adivinhar o próximo passo.</p>':'<p class="mut">Copie este exemplo no caderno, com a data de hoje, <b>'+(lv>10?'com a lista ou o desenho':'e desenhe a barra')+'</b> como no exemplo. Depois comece as questões.</p><button class="btn" id="st">Começar as questões</button>'}
  <details class="card" style="margin-top:14px"><summary class="lab">Rever as ideias deste nível (${A.cards.length})</summary>${A.cards.map(cardHtml).join('')}</details>`;
  const nx=$('#nx');if(nx)nx.onclick=()=>{ses.exStep++;vEx();const c=app.querySelector('li.cur');if(c&&c.scrollIntoView)c.scrollIntoView({block:'center',behavior:'smooth'})};const st=$('#st');if(st)st.onclick=()=>{view='q';render()}}
 
 /* aula completa, para rever a qualquer momento */
 let aulaRev=null;
-function vAula(){const lv=aulaRev.lv,A=AULA[lv],L=LV[lv-1];
- app.innerHTML=`<button class="lnk" id="bk">‹ ${aulaRev.txt}</button><div class="note">Nível ${L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Aula: ${PARTES[lv-1]}</h2><p class="mut" style="margin-top:0">${L.obj}</p>
+function vAula(){const lv=aulaRev.lv,A=AULA[lv],L=lvl(lv);
+ app.innerHTML=`<button class="lnk" id="bk">‹ ${aulaRev.txt}</button><div class="note">Fase ${L.f||L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Aula: ${parteDe(lv)}</h2><p class="mut" style="margin-top:0">${L.obj}</p>
  ${A.cards.map(cardHtml).join('')}<h2 style="font-size:26px;margin:18px 0 10px">Exemplos resolvidos</h2>${A.ex.map(E=>exHtml(E,null)).join('')}
  <button class="btn" id="bk2">${aulaRev.txt}</button>`;
  $('#bk').onclick=aulaRev.back;$('#bk2').onclick=aulaRev.back}
@@ -777,7 +853,7 @@ function vQ(){const q=ses.list[ses.i];const st=q.steps[ses.step];const total=ses
  <div id="ans"></div>`;
  $('#vaula').onclick=()=>{aulaRev={lv:q.lv,txt:'Voltar para a questão',back:()=>{view='q';render()}};view='aula';render()};
  ansArea()}
-const fmtA=a=>a.v[1]===1?num(a.v[0]):a.v[0]+'/'+a.v[1];
+const fmtA=a=>a.v[1]===1?num(a.v[0]):a.v.dec?num((a.v[0]/a.v[1]).toFixed(2)):a.v[0]+'/'+a.v[1];
 const MTP={inversa:'Operação inversa (desfazer a conta)',volta:'Colocar a resposta de volta no problema'};
 function mirNeeded(q){return q.mir&&q.steps.length>1&&ses.step===q.steps.length-1}
 function mirAvail(q){return q.mir&&ses.step===q.steps.length-1}
@@ -817,7 +893,7 @@ function ansArea(){const q=ses.list[ses.i];const st=q.steps[ses.step];const box=
  box.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>key(b.dataset.k));$('#ok').onclick=()=>mirNeeded(q)?mirStart():check();const mb=$('#mirb');if(mb)mb.onclick=mirStart;const h=$('#hint');if(h)h.onclick=()=>{ses.hint=true;ansArea()}}
 function mirStart(){const v=parse(ses.inp);if(!v){check();return}const p=P();ses.mir={Y:v,stage:p.mir.n>=10?'escolha':'conta',inp:'',err:0,msg:''};ansArea()}
 function key(k){if(k==='⌫')ses.inp=ses.inp.slice(0,-1);else if(ses.inp.length<9)ses.inp+=k;const v=app.querySelector('.disp .v');v.textContent=ses.inp||'Resolva no caderno e digite aqui';v.classList.toggle('e',!ses.inp)}
-document.addEventListener('keydown',e=>{if(view!=='q'||ses.fb||ses.mir)return;if(/^[0-9\/,]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){const q=ses.list[ses.i];mirNeeded(q)?mirStart():check()}});
+document.addEventListener('keydown',e=>{if(view!=='q'||!ses||ses.fb||ses.mir)return;if(e.key==='Enter')e.preventDefault();if(/^[0-9\/,]$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');else if(e.key==='Enter'){const q=ses.list[ses.i];mirNeeded(q)?mirStart():check()}});
 
 function check(fromMir){const q=ses.list[ses.i];const st=q.steps[ses.step];const v=parse(ses.inp);
  if(!v){ses.fb=`<div class="fb bad">Não entendi a resposta. Use números, a barra (3/4) ou vírgula (2,5).</div><button class="btn sec" id="retry">Digitar de novo</button>`;ansArea();return}
@@ -829,12 +905,12 @@ function check(fromMir){const q=ses.list[ses.i];const st=q.steps[ses.step];const
   return}
  finishQ(false,v,false,false)}
 function finishQ(ok,v,mOk,cg){const q=ses.list[ses.i];const p=P();const d=today();
- const rec={ok,h:ses.hint,d};(p.hist[q.lv]=p.hist[q.lv]||[]).push(rec);if(p.hist[q.lv].length>60)p.hist[q.lv]=p.hist[q.lv].slice(-60);
- if(q.lv===5)p.p5[q.g]=(p.p5[q.g]||0)+1;
+ const rec={ok,h:ses.hint,d,t:Date.now()};(p.hist[q.lv]=p.hist[q.lv]||[]).push(rec);if(p.hist[q.lv].length>60)p.hist[q.lv]=p.hist[q.lv].slice(-60);
+ if(q.lv===5)p.p5[q.g]=(p.p5[q.g]||0)+1;if(q.lv===15)p.p5['d'+q.g]=(p.p5['d'+q.g]||0)+1;
  let pts=0;
  if(ok&&!ses.hint){p.ene++;ses.ene++;p.moedas=moedasDe(p)+1;ses.moe=(ses.moe||0)+1}
- if(ok){pts=ses.hint?1:2;if(q.rev||q.twin)pts+=1;if(q.rev){const k=p.err.findIndex(e=>e.lv===q.lv&&(q.lv===5||e.g===q.g));if(k>=0)p.err.splice(k,1)}}
- else{if(!p.err.some(e=>e.lv===q.lv&&e.g===q.g))p.err.push({lv:q.lv,g:q.g});if(p.err.length>12)p.err.shift()}
+ if(ok){pts=ses.hint?1:2;if(q.rev||q.twin)pts+=1;if(q.rev){const E=errDe(p,q.lv),k=E.findIndex(e=>e.lv===q.lv&&e.g===q.g);if(k>=0)E.splice(k,1)}}
+ else{const E=errDe(p,q.lv);if(!E.some(e=>e.lv===q.lv&&e.g===q.g))E.push({lv:q.lv,g:q.g});if(E.length>12)E.shift()}
  let mb='';
  if(ok&&cg&&(ses.caughtN||0)<2){ses.caughtN=(ses.caughtN||0)+1;pts+=5;p.moedas=moedasDe(p)+2;ses.moe=(ses.moe||0)+2;p.ene+=3;ses.ene+=3;p.mir.caught++;p.mir.c=Math.min(100,p.mir.c+10);mb=`<div class="trap" style="border-color:var(--ok);border-style:solid;font-size:18px"><b>Você desmascarou o Quase!</b> Pegou o próprio erro com o Espelho e corrigiu antes de enviar. +5 pontos e +3 de energia para ${esc(AMIGOS[p.amigo])}.</div>`}
  else if(ok&&(mOk||cg)){pts+=1;p.esc++;p.mir.n++;p.mir.c=Math.min(100,p.mir.c+5);mb=`<div class="fb ok" style="margin-top:8px">Resposta confirmada pelo Espelho: +1 ponto e +1 escudo para ${esc(AMIGOS[p.amigo])}.</div>`}
@@ -846,22 +922,28 @@ function finishQ(ok,v,mOk,cg){const q=ses.list[ses.i];const p=P();const d=today(
  const pk=!ok&&!trap?((PWSTEP[q.lv]||{})[q.g]||[])[ses.step]:null;if(pk){const w=p.pw[pk]||(p.pw[pk]={c:null,last:'',sus:0,n:0,ok:0});w.sus++;charge(p,pk,-15);touch(p)}const AN=esc(AMIGOS[p.amigo]||'Seu amigo');
  if(ok){ses.fb=mb+`<div class="fb ok">${ses.hint?'Certo, com dica: +'+pts+' ponto(s). '+AN+' fica feliz, mas não ganha energia.':'Certo, sem dica: +'+pts+' pontos e +1 de energia para '+AN+'!'}</div><details style="margin-top:8px"><summary class="mut">Ver a resolução</summary>${sol}</details><button class="btn" id="cont" style="margin-top:12px">Continuar</button>`}
  else{const twin=q.lv===5?null:{...gen(q.lv,q.g),twin:true};if(twin&&!q.twin)ses.list.splice(ses.i+1,0,twin);
-  ses.fb=mb+`${trap?`<div class="trap">${trap.m}</div>`:''}${pk?`<div class="trap" style="border-color:#e0a516">Esta etapa era uma conta de <b>${PW[pk].nm}</b>. Se o erro foi na conta, o problema não é a fração: o poder ${PW[pk].nm} perdeu carga. Recarregue na Sala de Treinamento.</div>`:''}<div class="fb bad">Ainda não. A resposta da etapa ${ses.step+1} era <b>${fmtA(q.steps[ses.step].a)}</b>. Veja a resolução e corrija no caderno:</div>${sol}<button class="btn" id="cont" style="margin-top:12px">${twin&&!q.twin?'Fazer uma questão parecida':'Continuar'}</button>`}
+  ses.fb=mb+`${trap?`<div class="trap">${trap.m}</div>`:''}${pk?`<div class="trap" style="border-color:#e0a516">Esta etapa era uma conta de <b>${PW[pk].nm}</b>. Se o erro foi na conta, o problema não é a matéria nova: o poder ${PW[pk].nm} perdeu carga. Recarregue na Sala de Treinamento.</div>`:''}<div class="fb bad">Ainda não. A resposta da etapa ${ses.step+1} era <b>${fmtA(q.steps[ses.step].a)}</b>. Veja a resolução e corrija no caderno:</div>${sol}<button class="btn" id="cont" style="margin-top:12px">${twin&&!q.twin?'Fazer uma questão parecida':'Continuar'}</button>`}
  ses.cont='next';vQ()}
 function cont(){ses.fb='';ses.mir=null;if(ses.cont==='step'){vQ();return}ses.i++;ses.step=0;ses.inp='';ses.hint=false;ses.simp=false;if(ses.i>=ses.list.length){endSession();return}vQ();window.scrollTo(0,0)}
-function endSession(){const p=P();const d=today();if(!p.days[d]){p.days[d]=true;const y=new Date();y.setDate(y.getDate()-1);const yk=y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');p.streak=p.last===yk?p.streak+1:1;p.last=d;p.pts+=5;ses.pts+=5;ses.bonus=true}p.ses++;touch(p);view='end';render()}
-function vEnd(){const p=P();const ok=ses.res.filter(r=>r==='ok').length,h=ses.res.filter(r=>r==='h').length,x=ses.res.filter(r=>r==='x').length;const st=lvStats(p,ses.lv);
+function endSession(){const p=P();const d=today();if(!p.days[d]){p.days[d]=true;p.streak=p.last===diaMais(d,-1)?p.streak+1:1;p.last=d;p.pts+=5;ses.pts+=5;ses.bonus=true}p.ses++;touch(p);view='end';render()}
+function vEnd(){const p=P();const ok=ses.res.filter(r=>r==='ok').length,h=ses.res.filter(r=>r==='h').length,x=ses.res.filter(r=>r==='x').length;const st=lvStats(p,ses.lv),WF=mundoDe(ses.lv);W=WF;
  app.innerHTML=`<h2 style="font-size:34px;margin:6px 0 10px">Missão cumprida</h2>
- <div class="scene" style="min-height:120px"><div class="ch on">${CH.bolota()}<span>Bolota</span></div><div class="ch on">${kidP(p)}<span>${esc(p.name)}</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
+ <div class="scene" style="min-height:120px"><div class="ch on">${charSvg(p,WF.guia)}<span>${nomeDe(p,WF.guia)}</span></div><div class="ch on">${kidP(p)}<span>${esc(p.name)}</span></div><div class="ch on">${CH[p.amigo]()}<span>${esc(AMIGOS[p.amigo])}</span></div></div>
  <div class="lines">${roteiro(p,'fim',ses.lv).map(x=>`<p><b>${esc(nomeDe(p,x[0]))}:</b> ${x[1]}</p>`).join('')}</div>
  <div class="card"><table><tr><td>Certas sem dica</td><td class="n">${ok}</td></tr><tr><td>Certas com dica</td><td class="n">${h}</td></tr><tr><td>Erradas (já corrigidas no caderno)</td><td class="n">${x}</td></tr><tr><td>Pontos ganhos${ses.bonus?' (inclui +5 do dia)':''}</td><td class="n">${ses.pts}</td></tr><tr><td>Energia nova de ${esc(AMIGOS[p.amigo])}</td><td class="n">+${ses.ene}</td></tr><tr><td>Moedas de salto para o QG</td><td class="n">+${ses.moe||0} ✦</td></tr><tr><td>Dias seguidos</td><td class="n">${p.streak}</td></tr></table></div>
- <div class="card">${st.ready?'<b>Você atingiu a meta deste nível!</b> Mostre o caderno de hoje ao responsável para liberar o próximo.':`Meta do nível ${ses.lv}: 8 de 10 certas sem dica em 2 dias. Agora: ${st.clean} de ${st.last}${st.last?`, em ${st.days} dia(s)`:''}.`}</div>
- <button class="btn" id="h">Voltar ao circo</button>`;$('#h').onclick=()=>{view='home';render()}}
+ <div class="card">${st.ready?'<b>Você atingiu a meta deste nível!</b> Mostre o caderno de hoje ao responsável para liberar o próximo.':`Meta da fase ${ses.lv-WF.base}: 8 de 10 certas sem dica em 2 dias. Agora: ${st.clean} de ${st.last}${st.last?`, em ${st.days} dia(s)`:''}.`}</div>
+ <button class="btn" id="h">${WF.volta}</button>`;$('#h').onclick=()=>{view='home';render()}}
 
 /* ---------- área do responsável ---------- */
+/* depois da fase 5 do Circo: concluir o Circo abre os Detetives; daí em diante, libera as fases deles */
+function liberaDet(p){if(!DET)return'<p class="mut">Todos os níveis liberados.</p>';
+ const n=p.det||0;if(n>5)return'<p class="mut">Circo e Detetives concluídos.</p>';
+ const at=n?10+n:5,rd=lvStats(p,at).ready,nm=n?`fase ${n} dos Detetives`:'fase 5 do Circo';
+ return`<p class="mut" style="margin:10px 0 6px">${rd?`Atingiu a meta da ${nm}. Confira o caderno antes de liberar.`:`Ainda não atingiu a meta da ${nm}. Você pode liberar mesmo assim, se achar que já sabe.`}</p><button class="btn ${rd?'':'sec'}" data-det="${p.id}">${!n?'Concluir o Circo e abrir o Mundo dos Detetives':n<5?`Liberar a fase ${n+1} dos Detetives`:'Concluir o Mundo dos Detetives'}</button>`}
 let pinOk=false,pinBuf='',pinNew='';
 function vPais(){$('#who').hidden=true;
- if(!pinOk){if(!S.pin&&!cfgReady){app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p class="mut">Buscando o PIN salvo…</p><button class="btn sec" id="bk">Voltar</button>`;$('#bk').onclick=()=>{view='who';render()};return}
+ if(!pinOk){if(!S.pin&&!pinLido&&cfgReady){app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p>Não consegui buscar o PIN na internet. Confira a conexão e tente de novo.</p><button class="btn" id="tn">Tentar de novo</button><button class="btn sec" id="bk">Voltar</button>`;$('#tn').onclick=()=>{cfgReady=false;vPais();setTimeout(cfgDone,12500);pullCloud().then(cfgDone)};$('#bk').onclick=()=>{view='who';render()};return}
+  if(!S.pin&&!cfgReady){app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p class="mut">Buscando o PIN salvo…</p><button class="btn sec" id="bk">Voltar</button>`;$('#bk').onclick=()=>{view='who';render()};return}
   const setting=!S.pin;const msg=()=>setting?(pinNew?'Repita o PIN para confirmar.':'Crie um PIN de 4 dígitos. As crianças não devem saber.'):'Digite o PIN.';
   app.innerHTML=`<h2 style="font-size:30px;margin:6px 0 6px">Área do responsável</h2><p class="mut" id="pmsg">${msg()}</p>
   <div class="pin" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('')}</div><div id="pm" class="mut" style="text-align:center;min-height:22px"></div>
@@ -869,33 +951,34 @@ function vPais(){$('#who').hidden=true;
   const dots=()=>{$('#dots').innerHTML=[0,1,2,3].map(i=>`<i class="${i<pinBuf.length?'f':''}"></i>`).join('');$('#pmsg').textContent=msg()};
   app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k;$('#pm').textContent='';if(k==='⌫')pinBuf=pinBuf.slice(0,-1);else if(pinBuf.length<4)pinBuf+=k;dots();
    if(pinBuf.length<4)return;
-   if(setting){if(!pinNew){pinNew=pinBuf;pinBuf='';dots();return}if(pinNew===pinBuf){S.pin=pinBuf;S.pinAt=Date.now();cfgDirty=true;saveLocal();flush();pinOk=true;pinBuf='';pinNew='';vPais();return}
+   if(setting){if(!pinNew){pinNew=pinBuf;pinBuf='';dots();return}if(pinNew===pinBuf){S.pin=pinBuf;S.pinAt=Date.now();S.pinNovo=true;saveLocal();flush();pinOk=true;pinBuf='';pinNew='';vPais();return}
     pinNew='';pinBuf='';dots();$('#pm').textContent='Os PINs não batem. Comece de novo.';return}
    if(pinBuf===S.pin){pinOk=true;pinBuf='';vPais();return}
    pinBuf='';setTimeout(()=>{dots();$('#pm').textContent='PIN errado. Tente de novo.'},150)});
   $('#bk').onclick=()=>{pinBuf='';pinNew='';view='who';render()};return}
  app.innerHTML=`<div class="hd"><h2 style="font-size:30px">Área do responsável</h2><button class="lnk" id="sair">Sair</button></div>
  ${Object.values(S.profiles).map(p=>`<div class="card"><div class="hd"><b style="font-size:18px">${esc(p.name)}</b><button class="lnk" data-ren="${p.id}">Renomear</button></div>
-  <div class="mut">Amigo: ${esc(AMIGOS[p.amigo]||'ainda não escolhido')} (energia ${p.ene}) · ${p.pts} pontos · ${p.ses} sessões · ${Object.keys(p.days).length} dias treinados · ${p.streak} seguidos · ${p.err.length} erro(s) para revisar</div>
+  <div class="mut">Amigo: ${esc(AMIGOS[p.amigo]||'ainda não escolhido')} (energia ${p.ene}) · ${p.pts} pontos · ${p.ses} sessões · ${Object.keys(p.days).length} dias treinados · ${seguidos(p)} seguidos · ${p.err.length+p.errD.length} erro(s) para revisar</div>
   <table style="margin-top:8px"><tr><th>Nível</th><th class="n">Feitas</th><th class="n">Últ. 10 sem dica</th><th class="n">Dias</th></tr>
-  ${LV.map(L=>{const s=lvStats(p,L.n);return`<tr><td>${L.n}. ${L.nome}${L.n>p.unl?' (bloq.)':''}</td><td class="n">${s.n}</td><td class="n">${s.last?s.clean+'/'+s.last:'–'}</td><td class="n">${s.last?s.days:'–'}</td></tr>`}).join('')}</table>
+  ${[MUNDOS.circo,...(DET&&p.det>0?[MUNDOS.det]:[])].map(M=>`<tr><td colspan="4"><b>${M.nome}</b></td></tr>`+M.LV.map(L=>{const s=lvStats(p,L.n),f=L.n-M.base;return`<tr><td>${f}. ${L.nome}${f>M.unl(p)?' (bloq.)':''}</td><td class="n">${s.n}</td><td class="n">${s.last?s.clean+'/'+s.last:'–'}</td><td class="n">${s.last?s.days:'–'}</td></tr>`}).join('')).join('')}</table>
   <div class="mut" style="margin-top:6px">Espelho da Verdade: carga ${p.mir.c}% · ${p.mir.n} conferência(s) confirmada(s) · ${p.mir.caught} erro(s) pego(s) antes de enviar · ${p.mir.falhas} vez(es) errou a conta do espelho</div>
   <div style="margin-top:10px"><b>Poderes (pré-requisitos)</b>${Object.keys(PW).map(k=>{const c=eff(p,k),w=p.pw[k]||{};return`<div class="hd" style="margin:0;padding:5px 0;border-bottom:1px solid var(--line)"><span>${PW[k].nm}<span class="mut"> · ${pwStatus(c)}${w.n?` · ${w.ok}/${w.n} no treino`:''}${w.sus?` · ${w.sus} erro(s) na missão`:''}</span></span>${batt(c)}</div>`}).join('')}</div>
-  ${p.unl<5?`<p class="mut" style="margin:10px 0 6px">${lvStats(p,p.unl).ready?'Atingiu a meta do nível '+p.unl+'. Confira o caderno antes de liberar.':'Ainda não atingiu a meta do nível '+p.unl+'. Você pode liberar mesmo assim, se achar que já sabe.'}</p><button class="btn ${lvStats(p,p.unl).ready?'':'sec'}" data-unl="${p.id}">Liberar o nível ${p.unl+1}</button>`:'<p class="mut">Todos os níveis liberados.</p>'}
+  ${p.unl<5?`<p class="mut" style="margin:10px 0 6px">${lvStats(p,p.unl).ready?'Atingiu a meta do nível '+p.unl+'. Confira o caderno antes de liberar.':'Ainda não atingiu a meta do nível '+p.unl+'. Você pode liberar mesmo assim, se achar que já sabe.'}</p><button class="btn ${lvStats(p,p.unl).ready?'':'sec'}" data-unl="${p.id}">Liberar o nível ${p.unl+1}</button>`:liberaDet(p)}
   <button class="btn ghost" data-rst="${p.id}">Zerar o progresso</button></div>`).join('')}
  <div class="card"><h3 style="font-size:20px;margin-bottom:6px">Como conferir o caderno</h3><p class="mut" style="margin:0">Cada questão mostra um código como <b>${ddmm()} · Q3</b>. A criança escreve esse código e a resolução no caderno. Ao liberar um nível, confira se as contas estão lá, e não só a resposta.</p></div>
  <div id="dlg"></div>`;
  $('#sair').onclick=()=>{pinOk=false;view='who';render()};
  app.querySelectorAll('[data-unl]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.unl];p.unl=Math.min(5,p.unl+1);p.cur=p.unl;touch(p);flush();vPais()});
+ app.querySelectorAll('[data-det]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.det];p.unl=6;p.det=Math.min(6,(p.det||0)+1);touch(p);flush();vPais()});
  app.querySelectorAll('[data-ren]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.ren];$('#dlg').innerHTML=`<div class="card"><label class="lab" for="nm">Novo nome</label><input id="nm" maxlength="20" value="${esc(p.name)}" style="width:100%;font-size:16px;padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);margin:8px 0"><button class="btn" id="sv">Salvar</button></div>`;$('#nm').focus();$('#sv').onclick=()=>{const v=$('#nm').value.trim();if(v){p.name=v;touch(p)}vPais()}});
  app.querySelectorAll('[data-rst]').forEach(b=>b.onclick=()=>{const p=S.profiles[b.dataset.rst];$('#dlg').innerHTML=`<div class="card"><p><b>Zerar todo o progresso de ${esc(p.name)}?</b> Não dá para desfazer.</p><button class="btn" id="y">Sim, zerar</button><button class="btn sec" id="n">Cancelar</button></div>`;
-  $('#y').onclick=()=>{const i=p.id==='p2'?1:0;const np=fix(newProf(i),i);np.name=p.name;S.profiles[p.id]=np;touch(np);vPais()};$('#n').onclick=()=>{$('#dlg').innerHTML=''}})}
+  $('#y').onclick=()=>{const i=p.id==='p2'?1:0;const nome=p.name;troca(p,fix(newProf(i),i));p.name=nome;p.rst=Date.now();touch(p);vPais()};$('#n').onclick=()=>{$('#dlg').innerHTML=''}})}
 
 if(S.active&&S.profiles[S.active]&&S.profiles[S.active].amigo&&S.profiles[S.active].seen.multi)view='mapa';
 render();
 window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
 })();
 </script>
-<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-23a</div>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-23c</div>
 </body>
 </html>
