@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <script>
-var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-28a · '+navigator.userAgent}
+var __errs=[];function __show(t){__errs.push(t);var a=document.getElementById('app');if(!a)return;var d=document.getElementById('__err');if(!d){d=document.createElement('div');d.id='__err';d.style.cssText='margin:12px 0;padding:12px;border:2px solid #c8102e;border-radius:12px;font:14px/1.4 -apple-system,sans-serif;white-space:pre-wrap;word-break:break-word';a.insertBefore(d,a.firstChild)}d.textContent='Erro no app (mande um print disto ao Claude):\n'+__errs.join('\n')+'\n\nVersão 2026-12-31a · '+navigator.userAgent}
 window.onerror=function(m,u,l,c,e){__show(String(m)+' (linha '+l+':'+c+')'+(e&&e.stack?'\n'+String(e.stack).slice(0,400):''))};
 window.addEventListener('unhandledrejection',function(ev){var r=ev.reason;__show('Promessa: '+(r&&r.message?r.message:String(r)))});
 setTimeout(function(){var a=document.getElementById('app');if(a&&/^\s*Carregando/.test(a.textContent)&&!__errs.length)__show('O app não terminou de abrir em 8 segundos (nenhum erro capturado).')},8000);
@@ -115,7 +115,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:6px 4px;b
  if(c&&!m){try{history.replaceState(null,'',location.pathname+'?f='+c)}catch(e){}}
  window.FAM_CODE=c})();
 </script>
-<script src="detetives.js?v=2026-12-28a"></script>
+<script src="detetives.js?v=2026-12-31a"></script>
 <script>
 (function(){
 /* ---------- utilidades ---------- */
@@ -280,7 +280,7 @@ const G={
   sfig:ROWS([{q:q*m1,p:p*m1,grp:m1,lab:[p*m1,q*m1],note:'turma A'},{q:q,p:p,lab:[p,q],note:'simplificada'},{q:q*m2,p:p*m2,grp:m2,lab:[p*m2,q*m2],note:'turma B'}],{guide:p/q}),steps:[{l:'1. Que fração da pizza a turma A comeu? (irredutível)',a:A([p,q],true)},{l:'2. Quantas fatias a turma B comeu?',a:A(p*m2)}],
   hint:'Mesma quantidade de pizza = mesma fração. Simplifique a fração da turma A e use equivalência.',sol:[`${F(p*m1,q*m1)} = ${F(p,q)}.`,`${F(p,q)} de ${q*m2} fatias = ${q*m2} ÷ ${q} × ${p} = ${p*m2} fatias.`]}}
 ]};
-/* nível 5: 10 tipos de questão no estilo da prova. Cada tipo recebe novo=false (números da prova, só na 1ª vez)
+/* nível 5: 25 tipos de questão no estilo da prova. Cada tipo recebe novo=false (números da prova, só na 1ª vez)
    ou novo=true (números sorteados), para não dar para decorar a resposta. */
 const F5=(s,novo)=>{const[a,q]=s.split(', questão ');return novo?`CMC ${a}, questão ${q} (com números novos)`:`CMC ${s} (adaptada)`};
 const sorteia=(f,ok)=>{let c;do{c=f()}while(!ok(c));return c};
@@ -353,6 +353,158 @@ const P5=[
   steps:[{l:`1. Que fração da capacidade são os ${V} ${un}? (irredutível)`,a:A(df,true)},{l:'2. Qual é a capacidade total?',a:A(N)}],
   hint:`Os ${V} ${un} são a diferença entre ${F(p1,q1)} e ${F(p2,q2)}. Depois ache quanto vale uma parte.`,sol:[`${F(p1,q1)} − ${F(p2,q2)} = ${F(X,L)} − ${F(Y0,L)} = ${F(X-Y0,L)}${df[1]!==L?` = ${FF(df)}`:''}.`,df[0]===1?`${FF(df)} = ${V} ${un}, então o total é ${df[1]} × ${V} = ${N}.`:`${df[0]} partes = ${V}, então 1 parte = ${V} ÷ ${df[0]} = ${V/df[0]}.`,...(df[0]===1?[]:[`Total: ${df[1]} × ${V/df[0]} = <b>${N} ${un}</b>.`])]}}
 ];
+
+/* tipos 11 a 25: mesmos assuntos das provas do CMC (preços, médias, gráficos, tabelas, balança, expressões).
+   A geometria e os prismas ficam para o mundo da Expedição. */
+const decF=f=>{const r=red(f);if(r[1]!==1&&10000%r[1]===0)r.dec=true;return r};
+const cv=c=>(c/100).toFixed(2).replace('.',',');/* centavos -> 12,50 */
+const AC=c=>A(decF([c,100]));
+const AV=f=>{const a=A(decF(f));a.vg=true;return a};/* resposta que precisa ser escrita com vírgula */
+const mil=n=>String(n).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const TB=(cab,lin,w)=>`<table style="max-width:${w||320}px"><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr>${lin.map(l=>`<tr>${l.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const lig=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+function GRAF(v,rot){const W=320,H=150,m=Math.max(...v),cw=W/v.length;let s='';v.forEach((n,i)=>{const h=H*n/m,x=i*cw;s+=`<rect x="${(x+9).toFixed(1)}" y="${(22+H-h).toFixed(1)}" width="${(cw-18).toFixed(1)}" height="${h.toFixed(1)}" fill="${FC.b}"/>`+TX(x+cw/2,16+H-h,mil(n),{s:13})+TX(x+cw/2,H+40,rot+' '+(i+1),{s:12,w:700})});return SV(W,H+46,s+`<line x1="0" y1="${H+22}" x2="${W}" y2="${H+22}" stroke="currentColor" stroke-width="2"/>`,'gráfico de barras: '+v.map((n,i)=>`${rot} ${i+1}, ${n}`).join('; '))}
+function RELOG(a,b){const c=85,pt=(k,r)=>[c+r*Math.sin(Math.PI*k/30),c-r*Math.cos(Math.PI*k/30)].map(x=>x.toFixed(1));let s=`<circle cx="${c}" cy="${c}" r="80" fill="none" stroke="currentColor" stroke-width="4"/>`;
+ for(let i=0;i<60;i++){const p=pt(i,76),q=pt(i,i%5?71:67);s+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" stroke="currentColor" stroke-width="${i%5?1.3:2.5}"/>`}
+ for(let h=1;h<=12;h++){const p=pt(h*5,56);s+=TX(+p[0],+p[1]+5,h,{s:15})}
+ [[a,FC.r],[b,FC.b]].forEach(x=>{const p=pt(x[0],68);s+=`<line x1="${c}" y1="${c}" x2="${p[0]}" y2="${p[1]}" stroke="${x[1]}" stroke-width="4" stroke-linecap="round"/>`});
+ return SV(170,170,s+`<circle cx="${c}" cy="${c}" r="4" fill="currentColor"/>`,`relógio só com o ponteiro das horas: na saída no tracinho ${a}, na volta no tracinho ${b}`)}
+function CORR(n,a,k,b,tudo){const pr=7,W=320,d=W/pr,pos=i=>{const l=Math.floor(i/pr),c=i%pr;return[(l%2?pr-1-c:c)*d+d/2,20+l*44]};let s='';
+ for(let i=1;i<n;i++){const p=pos(i-1),q=pos(i);s+=`<line x1="${p[0].toFixed(1)}" y1="${p[1]}" x2="${q[0].toFixed(1)}" y2="${q[1]}" stroke="currentColor" stroke-width="2.5"/>`}
+ for(let i=0;i<n;i++){const p=pos(i),dado=i===0||i===k-1,v=i%2?b:a;s+=`<circle cx="${p[0].toFixed(1)}" cy="${p[1]}" r="15" fill="var(--card)" stroke="${tudo?(i%2?FC.b:FC.r):'currentColor'}" stroke-width="2.5"/>`+(dado||tudo?TX(p[0],p[1]+5,v,{s:14}):'')}
+ return SV(W,40+44*Math.floor((n-1)/pr),s,`${n} círculos ligados em fila; o 1º tem ${a} e o ${k}º tem ${b}`)}
+const TGP=[['triângulo grande',4,'0,0 0,4 2,2'],['triângulo grande',4,'0,0 4,0 2,2'],['triângulo médio',2,'4,4 4,2 2,4'],['quadrado',2,'2,2 3,1 4,2 3,3'],['triângulo pequeno',1,'4,0 4,2 3,1'],['triângulo pequeno',1,'2,2 3,3 1,3'],['paralelogramo',2,'0,4 2,4 3,3 1,3']];
+const TANG=on=>{const m=t=>t.split(' ').map(p=>p.split(',').map(v=>+v*45+4).join(',')).join(' ');const s=TGP.map((g,i)=>`<polygon points="${m(g[2])}" fill="${on.includes(i)?FC.r:'none'}" fill-opacity=".8" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/>`).join('');
+ return SV(188,188,s,'tangram de 7 peças; pintadas: '+on.map(i=>TGP[i][0]).join(', '))};
+P5.push(
+ /* 10: pisos com desconto */
+ novo=>{let S=240,X={n:'porcelanato',m:2,p:35,d:1},Y={n:'laminado',m:4,p:71,d:3};const cus=(S,o)=>S/o.m*o.p,fim=(S,o)=>cus(S,o)*(100-o.d);/* fim em centavos */
+  if(novo)[S,X,Y]=sorteia(()=>{const ns=pick([['cerâmica','madeira'],['porcelanato','madeira'],['cerâmica','laminado']]);return[pick([60,120,180,240]),{n:ns[0],m:pick([2,3]),p:R(20,60),d:pick([1,2,5])},{n:ns[1],m:pick([4,5,6]),p:R(50,150),d:pick([10,15,20])}]},([S,a,b])=>cus(S,a)<cus(S,b)&&fim(S,a)>fim(S,b)&&cus(S,b)<9000&&cus(S,b)%10===0);
+  const tx=cus(S,X),ty=cus(S,Y),fxx=fim(S,X),fy=fim(S,Y),ec=fxx-fy;
+  return{mir:{tp:'inversa',q:Y0=>`Caminho de volta: ${cv(fy)} + ${fx(Y0)} = ?`,f:Y0=>decF(RA(Y0,[fy,100])),alvo:()=>decF([fxx,100]),at:()=>`${cv(fxx)}, o preço final do ${X.n}`.replace('do cerâmica','da cerâmica')},fonte:F5('2026/27, questão 9',novo),
+  t:`Um salão de ${S} m² vai ganhar piso novo, sem sobra nem falta. O desconto é sobre o <b>valor total</b> da compra. Quanto se economiza escolhendo o piso mais barato <b>depois do desconto</b>, em vez do outro?`,
+  fig:TB(['Piso','Caixa','Preço da caixa','Desconto'],[X,Y].map(o=>[o.n,o.m+' m²','R$ '+o.p,o.d+'%'])),
+  steps:[{l:`1. ${X.n.replace(/^./,c=>c.toUpperCase())}: valor total sem desconto (R$)`,a:A(tx),tr:[{v:[S*X.p,1],m:`Você multiplicou pelos metros quadrados. O preço é por caixa: primeiro descubra quantas caixas de ${X.m} m² são.`}]},{l:`2. ${X.n.replace(/^./,c=>c.toUpperCase())}: valor com desconto (R$)`,a:AC(fxx)},{l:`3. ${Y.n.replace(/^./,c=>c.toUpperCase())}: valor total sem desconto (R$)`,a:A(ty)},{l:`4. ${Y.n.replace(/^./,c=>c.toUpperCase())}: valor com desconto (R$)`,a:AC(fy)},{l:'5. Quanto se economiza (R$)?',a:AC(ec),tr:[{v:[ty-tx,1],m:'Essa é a diferença antes dos descontos. A loja cobra o valor com desconto.'}]}],
+  hint:`Caixas = ${S} ÷ m² de cada caixa. Para achar 1% de um valor, divida por 100.`,sol:[`${X.n}: ${S} ÷ ${X.m} = ${S/X.m} caixas, e ${S/X.m} × ${X.p} = R$ ${tx}.`,`${X.d}% de ${tx} = ${cv(tx*X.d)}. Fica R$ ${cv(fxx)}.`,`${Y.n}: ${S} ÷ ${Y.m} = ${S/Y.m} caixas, e ${S/Y.m} × ${Y.p} = R$ ${ty}.`,`${Y.d}% de ${ty} = ${cv(ty*Y.d)}. Fica R$ ${cv(fy)}.`,`Economia: ${cv(fxx)} − ${cv(fy)} = <b>R$ ${cv(ec)}</b>. Sem o desconto, o outro parecia mais barato!`]}},
+ /* 11: média em que uma nota vale por quatro */
+ novo=>{let C=[[80,60],[90,50],[85,70]];const md=c=>(4*c[0]+c[1])/5;const venc=C=>C.map((c,i)=>[md(c),c[1],i+1]).sort((a,b)=>b[0]-a[0]||b[1]-a[1]);
+  if(novo)C=sorteia(()=>[0,1,2].map(()=>[R(12,19)*5,R(6,20)*5]),C=>{const v=venc(C),s=C.map((c,i)=>[c[0]+c[1],i+1]).sort((a,b)=>b[0]-a[0]);return new Set(C.map(c=>c[0])).size===3&&C.every(c=>c[0]!==c[1])&&!(v[0][0]===v[1][0]&&v[0][1]===v[1][1])&&(v[0][0]===v[1][0]||s[0][1]!==v[0][2])});
+  const M=C.map(md),v=venc(C),w=v[0][2],emp=v[0][0]===v[1][0];
+  return{fonte:F5('2026/27, questão 12',novo),t:'Um concurso tem <b>5 etapas</b>, e a nota final é a média das cinco. A tabela já traz a média das 4 primeiras. Em caso de empate, ganha quem foi melhor na 5ª etapa. Qual candidato ficou em 1º lugar?',
+  fig:TB(['Candidato','Média das 4 primeiras','5ª etapa'],C.map((c,i)=>[i+1,c[0],c[1]])),
+  steps:[{l:'1. Quantos pontos o candidato 1 somou nas 4 primeiras etapas?',a:A(4*C[0][0]),tr:[{v:[C[0][0],1],m:'Essa é a média. Se a média de 4 etapas é essa, a soma é 4 vezes maior.'}]},...C.map((c,i)=>({l:`${i+2}. Nota final do candidato ${i+1}`,a:A(M[i]),tr:[{v:[c[0]+c[1],2],m:'Quase! Você deu o mesmo peso para os dois números, mas o primeiro vale por 4 etapas.'}]})),{l:'5. Quem ficou em 1º lugar? (número do candidato)',a:A(w)}],
+  hint:'Volte da média para a soma: média × 4. Junte a 5ª etapa e divida tudo por 5.',sol:[...C.map((c,i)=>`Candidato ${i+1}: 4 × ${c[0]} = ${4*c[0]}; ${4*c[0]} + ${c[1]} = ${4*c[0]+c[1]}; ${4*c[0]+c[1]} ÷ 5 = ${M[i]}.`),emp?`Empate com ${v[0][0]} entre ${lig([v[0][2],v[1][2]].sort())}. Na 5ª etapa, ${v[0][1]} é mais que ${v[1][1]}: ganha o <b>candidato ${w}</b>.`:`A maior nota final é ${v[0][0]}: <b>candidato ${w}</b>.`]}},
+ /* 12: gráfico de barras com porcentagem */
+ novo=>{let V=[350230,275816,300000,225000,203074],pc=75;
+  if(novo)[V,pc]=sorteia(()=>{const pc=pick([75,60,80,40,90]),c=R(4,16)*500,v=[R(30,99)*100,R(20,90)*100,c,c*pc/100,R(20,90)*100];return[v,pc]},([v])=>{const T=v.reduce((a,b)=>a+b,0);return T%400===0&&v[0]*4>T&&v[0]*4<T*1.7&&new Set(v).size===5});
+  const T=V.reduce((a,b)=>a+b,0),q=T/4,D=V[0]-q,pr=red([V[3],V[2]]);
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${mil(q)} + ${fx(Y)} = ?`,f:Y=>RA(Y,I(q)),alvo:()=>I(V[0]),at:()=>`${mil(V[0])}, as visualizações do Vídeo 1`},fonte:F5('2026/27, questão 14',novo),
+  t:'O gráfico mostra as visualizações dos cinco últimos vídeos de um canal. O Vídeo 1 passou de 25% do total. Quantas visualizações ele teve <b>a mais do que 25% do total</b>?',fig:GRAF(V,'Vídeo'),
+  steps:[{l:'1. Aquecimento: o Vídeo 4 é quantos % do Vídeo 3? (só o número)',a:A(pc),tr:[{v:[100-pc,1],m:'Isso é o que falta para chegar ao Vídeo 3. A pergunta é quanto o Vídeo 4 representa dele.'}]},{l:'2. Total de visualizações dos cinco vídeos',a:A(T)},{l:'3. Quanto é 25% do total?',a:A(q),tr:[{v:[T/25,1],m:'25% não é dividir por 25. É 25/100, ou seja, um quarto: divida por 4.'}]},{l:'4. Quantas visualizações o Vídeo 1 teve a mais que isso?',a:A(D)}],
+  hint:'25% é a quarta parte: divida por 4. Digite os números sem ponto.',sol:[`${mil(V[3])} de ${mil(V[2])} = ${FF(pr)} = ${pc}%.`,`Total: ${V.map(mil).join(' + ')} = ${mil(T)}.`,`25% = ${F(1,4)}: ${mil(T)} ÷ 4 = ${mil(q)}.`,`${mil(V[0])} − ${mil(q)} = <b>${mil(D)}</b>.`]}},
+ /* 13: quem ficou mais perto de 1 litro */
+ novo=>{let E=[[1,[3,8]],[0,25],[1,[2,5]],[0,[6,25]],[1,45]];const val=e=>Array.isArray(e[1])?e[1][0]/e[1][1]:e[1]/100;
+  if(novo)E=sorteia(()=>{const fr=[[1,8],[3,8],[1,5],[2,5],[3,20],[7,20],[6,25],[8,25],[9,25],[1,4],[3,10],[9,20]],a=pick(fr),b=pick(fr),c=pick(fr),l=[a,b,c,R(11,49),R(11,49)].map(x=>[R(0,1),x]);return l.map(x=>[Math.random(),x]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])},E=>{const v=E.map(val).sort((a,b)=>a-b);return v.every((x,i)=>!i||x-v[i-1]>.009)&&new Set(E.map(e=>e[0])).size===2});
+  const o=E.map((e,i)=>[val(e),i+1]).sort((a,b)=>a[0]-b[0]),p1=o[0][1],p5=o[4][1],fr=E.map((e,i)=>[e,i+1]).filter(x=>Array.isArray(x[0][1]));
+  const dz=f=>num(f[0]/f[1]),esc1=x=>Array.isArray(x)?FF(x):cv(x);
+  return{fonte:F5('2026/27, questão 17',novo),t:'Cinco equipes tentaram encher um recipiente com exatamente <b>1 litro</b>. O juiz anotou quanto sobrou ou faltou. Qual equipe ficou <b>mais perto</b> de 1 litro e qual ficou <b>mais longe</b>?',
+  fig:TB(['Equipe','Registro do juiz'],E.map((e,i)=>[i+1,(e[0]?'Sobrou ':'Faltou ')+esc1(e[1])+' de litro'])),
+  steps:[...fr.map((x,j)=>({l:`${j+1}. Escreva ${FF(x[0][1])} com vírgula`,a:AV(x[0][1])})),{l:'4. Que equipe ficou mais perto de 1 litro?',a:A(p1),tr:[{v:[p5,1],m:'Você achou a mais longe. Perto quer dizer erro pequeno.'}]},{l:'5. Que equipe ficou mais longe de 1 litro?',a:A(p5)}],
+  hint:'Para virar decimal, divida o de cima pelo de baixo. Sobrar ou faltar não importa: compare só o tamanho do erro.',sol:[...fr.map(x=>`${FF(x[0][1])} = ${x[0][1][0]} ÷ ${x[0][1][1]} = ${dz(x[0][1])}.`),`Do menor erro para o maior: ${o.map(x=>`equipe ${x[1]} (${num(+x[0].toFixed(3))})`).join(', ')}.`,`Mais perto: <b>equipe ${p1}</b>. Mais longe: <b>equipe ${p5}</b>.`]}},
+ /* 14: balança e pacotes iguais */
+ novo=>{let k=7,m1=4,m2=5,a=6,b=7;if(novo)[k,m1,m2,a,b]=sorteia(()=>{const m1=R(4,9);return[R(4,9),m1,m1+R(1,4),R(3,8),R(3,8)]},v=>v[3]!==v[4]);
+  const T=a*m1+b*m2,C=a*k+b*(k-1),[env,com,esp]=novo?pick([['envelope','comuns','especiais'],['caixinha','azuis','douradas'],['saquinho','lisas','brilhantes']]):['envelope','comuns','especiais'],e1=esp.replace(/is$/,'l').replace(/s$/,''),um=env==='caixinha'?'uma':'um',qs=env==='caixinha'?'Quantas':'Quantos';
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} − ${b*m2} = ?`,f:Y=>RS(Y,I(b*m2)),alvo:()=>I(a*m1),at:()=>`${a*m1}, a massa dos ${a} grupos só com ${com}`},fonte:F5('2026/27, questão 20',novo),
+  t:`Numa balança: ${um} ${env} com ${k} figurinhas ${com} tem <b>${m1} g</b>. ${um.replace(/^./,c=>c.toUpperCase())} ${env} com ${k-1} ${com} e 1 ${e1} tem <b>${m2} g</b>. Qual é a massa de ${a+b} ${env}s, ${C} figurinhas ${com} e ${b} ${esp}, tudo junto?`,
+  sfig:CHIPS([{t:`${b} × ${m2}`,u:`com 1 ${e1}`},{t:`${a} × ${m1}`,u:`só ${com}`},{t:T+' g',u:'total',on:1}]),
+  steps:[{l:`1. Monte grupos com 1 ${e1} cada, como na 2ª pesagem. Qual é a massa de todos esses grupos (g)?`,a:A(b*m2)},{l:`2. ${qs} ${env}s sobram para os grupos só com ${com}?`,a:A(a),tr:[{v:[a+b,1],m:`Esse é o total. Tire os que já foram usados com as figurinhas ${esp}.`}]},{l:'3. Qual é a massa total (g)?',a:A(T)}],
+  hint:`Não precisa descobrir quanto pesa cada figurinha! São ${b} ${esp}, então dá para montar ${b} grupos iguais aos da 2ª pesagem.`,sol:[`${b} grupos com 1 ${e1}: ${b} × ${m2} = ${b*m2} g. Eles usam ${b} ${env}s e ${b} × ${k-1} = ${b*(k-1)} ${com}.`,`Sobram ${a+b} − ${b} = ${a} ${env}s e ${C} − ${b*(k-1)} = ${a*k} ${com}: exatamente ${k} em cada.`,`${a} grupos só com ${com}: ${a} × ${m1} = ${a*m1} g.`,`Total: ${b*m2} + ${a*m1} = <b>${T} g</b>.`]}},
+ /* 15: três contas da lanchonete */
+ novo=>{let h=15,s=8,b=9;if(novo)[h,s,b]=sorteia(()=>[R(11,24),R(4,10),R(5,16)],v=>new Set(v).size===3);const N=novo?sorteia(()=>[pick(NOMES),pick(NOMES),pick(NOMES)],v=>new Set(v).size===3):['Rafaela','Pedro','Lúcia'],[H,S,B]=novo?pick([['hambúrguer','suco','porção de batata'],['pastel','refresco','fatia de bolo'],['cachorro-quente','suco','taça de sorvete']]):['hambúrguer','suco','porção de batata'],Hs=H==='pastel'?'pastéis':H==='cachorro-quente'?'cachorros-quentes':H+'es';
+  const c1=h+2*s,c2=h+s+b,c3=2*h+s,hs=h+s;
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta na conta de ${N[1]}: ${hs} + ${fx(Y)} = ?`,f:Y=>RA(Y,I(hs)),alvo:()=>I(c2),at:()=>`R$ ${c2}, a conta de ${N[1]}`},fonte:F5('2025/26, questão 14',novo),
+  t:`Três amigos foram à lanchonete. ${N[0]}: 1 ${H} e 2 ${S}s, R$ ${c1}. ${N[1]}: 1 ${H}, 1 ${S} e 1 ${B}, R$ ${c2}. ${N[2]}: 2 ${Hs} e 1 ${S}, R$ ${c3}. Quanto custa a ${B}?`,
+  sfig:CHIPS([{t:String(c1+c3),u:'3 de cada'},{t:String(hs),op:'÷ 3',u:'1 de cada'},{t:String(b),op:c2+' −',u:'a resposta',on:1}],{arrow:1}),
+  steps:[{l:`1. Junte as contas de ${N[0]} e ${N[2]}. Quanto dá (R$)?`,a:A(c1+c3)},{l:`2. Isso são 3 ${Hs} e 3 ${S}s. Quanto custam 1 ${H} e 1 ${S} juntos (R$)?`,a:A(hs),tr:[{v:[c1+c3,2],m:'São 3 de cada, não 2. Divida por 3.'}]},{l:`3. Quanto custa a ${B} (R$)?`,a:A(b)}],
+  hint:`Você não precisa do preço de cada um. Descubra quanto custa o par “1 ${H} + 1 ${S}”.`,sol:[`${N[0]} e ${N[2]} juntos: ${c1} + ${c3} = ${c1+c3}. São 3 ${Hs} e 3 ${S}s.`,`1 de cada: ${c1+c3} ÷ 3 = ${hs}.`,`Na conta de ${N[1]}: ${c2} − ${hs} = <b>R$ ${b}</b>.`,`Conferindo: ${H} R$ ${h} e ${S} R$ ${s}. ${h} + 2 × ${s} = ${c1} ✓`]}},
+ /* 16: comparar três mercados */
+ novo=>{let L=[['Bolacha',2,[480,500,500]],['Leite',5,[500,600,480]],['Detergente',2,[249,199,250]],['Amaciante',1,[1225,1015,1300]]];const tot=L=>[0,1,2].map(j=>L.reduce((a,l)=>a+l[1]*l[2][j],0));
+  if(novo)L=sorteia(()=>pick([['Arroz','Feijão','Café'],['Suco','Pão','Queijo'],['Caderno','Lápis','Cola']]).map((n,i)=>{const b=[R(8,24),R(4,12),R(20,40)][i]*50;return[n,[R(2,4),R(3,6),R(1,2)][i],[0,1,2].map(()=>b+R(-3,3)*[20,10,50][i])]}),L=>{const t=tot(L).sort((a,b)=>a-b);return t[1]-t[0]>=50&&t[2]-t[1]>=50&&L.every(l=>Math.min(...l[2])>0&&new Set(l[2]).size>1)});
+  const T=tot(L),mx=Math.max(...T),mn=Math.min(...T),D=mx-mn,loja=novo&&L[0][0]==='Caderno'?'Loja':'Mercado',caro=T.indexOf(mx)+1,bar=T.indexOf(mn)+1;
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${cv(mn)} + ${fx(Y)} = ?`,f:Y=>decF(RA(Y,[mn,100])),alvo:()=>decF([mx,100]),at:()=>`${cv(mx)}, a compra mais cara`},fonte:F5('2025/26, questão 11',novo),
+  t:`A tabela mostra o preço de <b>uma unidade</b> de cada produto. Comprando a lista toda num só lugar, quanto se economiza no mais barato em relação ao mais caro?`,
+  fig:TB(['Produto','Qtd.',...[1,2,3].map(i=>`${loja} ${i}`)],L.map(l=>[l[0],l[1],...l[2].map(cv)])),
+  steps:[...T.map((t,j)=>({l:`${j+1}. Total ${loja==='Loja'?'na':'no'} ${loja} ${j+1} (R$)`,a:AC(t),tr:[{v:red([L.reduce((a,l)=>a+l[2][j],0),100]),m:'Você somou um de cada. Olhe a coluna da quantidade e multiplique primeiro.'}]})),{l:'4. Quanto se economiza (R$)?',a:AC(D)}],
+  hint:'Em cada linha: quantidade × preço. Depois some a coluna, vírgula embaixo de vírgula.',sol:[...T.map((t,j)=>`${loja} ${j+1}: ${L.map(l=>`${l[1]} × ${cv(l[2][j])}`).join(' + ')} = ${L.map(l=>cv(l[1]*l[2][j])).join(' + ')} = R$ ${cv(t)}.`),`O mais barato é o ${bar} e o mais caro é o ${caro}: ${cv(mx)} − ${cv(mn)} = <b>R$ ${cv(D)}</b>.`]}},
+ /* 17: a média esconde o total */
+ novo=>{let j=500,f=450,m3=495,ab=200,di=15,m6=445;const c=(j,f,m3,ab,di,m6)=>[3*m3-j-f,6*m6-3*m3-ab-31*di];
+  if(novo)[j,f,m3,ab,di,m6]=sorteia(()=>[R(8,30)*10,R(8,30)*10,R(20,60)*5,R(5,30)*10,R(3,9),R(20,60)*5],v=>{const[a,b]=c(...v);return a>=60&&a<=400&&b>=60&&b<=400});
+  const[ma,jn]=c(j,f,m3,ab,di,m6),mi=31*di,cinco=j+f+ma+ab+mi,n=novo?pick(NOMES):'Gabriel',[vb,un]=novo?pick([['correu','km'],['pedalou','km'],['leu','páginas']]):['correu','km'];
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta: os cinco primeiros meses somam ${cinco}. ${cinco} + ${fx(Y)} = ?`,f:Y=>RA(Y,I(cinco)),alvo:()=>I(6*m6),at:()=>`${6*m6}, que é 6 × ${m6}`},fonte:F5('2025/26, questão 13',novo),
+  t:`${n} anotou quanto ${vb} no 1º semestre. Janeiro: ${j} ${un}. Fevereiro: ${f} ${un}. A média de janeiro, fevereiro e março foi ${m3} ${un}. Abril: ${ab} ${un}. Em maio, ${di} ${un} em cada um dos 31 dias. A média dos <b>seis</b> meses foi ${m6} ${un}. ${un==='km'?'Quantos km':'Quantas páginas'} em <b>junho</b>?`,
+  steps:[{l:`1. Total dos três primeiros meses (${un})`,a:A(3*m3),tr:[{v:[j+f,1],m:'Esses são só janeiro e fevereiro. A média × 3 já conta março.'}]},{l:`2. Março (${un})`,a:A(ma)},{l:`3. Maio (${un})`,a:A(mi)},{l:`4. Total dos seis meses (${un})`,a:A(6*m6)},{l:`5. Junho (${un})`,a:A(jn)}],
+  hint:'Média × quantidade de meses = total. Com o total, é só tirar os meses que você já conhece.',sol:[`3 meses: 3 × ${m3} = ${3*m3}.`,`Março: ${3*m3} − ${j} − ${f} = ${ma}.`,`Maio: 31 × ${di} = ${mi}.`,`6 meses: 6 × ${m6} = ${6*m6}.`,`Junho: ${6*m6} − ${3*m3} − ${ab} − ${mi} = <b>${jn}</b>.`]}},
+ /* 18: relógio só com o ponteiro das horas */
+ novo=>{let a=42,b=53;if(novo)[a,b]=sorteia(()=>{const a=R(36,50);return[a,a+R(4,9)]},v=>v[0]%5&&v[1]%5&&v[1]<60);const n=b-a,T=12*n,hr=k=>`${Math.floor(k/5)}h${k%5?String(k%5*12).padStart(2,'0'):''}`,qm=novo?pick(NOMES):'Pedrinho';
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ 12 + ${a} = ?`,f:Y=>RA(RD(Y,I(12)),I(a)),alvo:()=>I(b),at:()=>`${b}, o tracinho da volta`},fonte:F5('2025/26, questão 16',novo),
+  t:`O relógio da sala só tem o <b>ponteiro das horas</b>. Quando ${qm} saiu, ele apontava para o ${a}º tracinho depois do 12 (vermelho). Quando voltou, na mesma manhã, apontava para o ${b}º (azul). Quantos <b>minutos</b> se passaram?`,fig:RELOG(a,b),
+  steps:[{l:'1. O ponteiro das horas leva 60 minutos de um número ao outro, e são 5 espaços. Quantos minutos vale cada espaço?',a:A(12),tr:[{v:[1,1],m:'Quase! Isso vale para o ponteiro dos minutos. Este é o das horas, que anda bem mais devagar.'},{v:[5,1],m:'5 é o número de espaços. Divida os 60 minutos por eles.'}]},{l:'2. Quantos espaços o ponteiro andou?',a:A(n)},{l:'3. Quantos minutos se passaram?',a:A(T),tr:[{v:[n,1],m:'Esses são os espaços. Cada um vale 12 minutos.'}]}],
+  hint:'De um número ao outro o ponteiro das horas gasta 1 hora. Reparta 60 minutos em 5 espaços.',sol:['60 ÷ 5 = 12 minutos em cada espaço.',`De ${a} até ${b}: ${n} espaços.`,`${n} × 12 = <b>${T} minutos</b>.`,`Conferindo: saiu às ${hr(a)} e voltou às ${hr(b)}.`]}},
+ /* 19: expressões e quadrado mágico */
+ novo=>{let e1='5 × 5 − 4 × 4 + 3 × 3 − 2 × 2 − 1 × 1',s1=['Multiplicações primeiro: 25 − 16 + 9 − 4 − 1.','25 − 16 = 9; 9 + 9 = 18; 18 − 4 = 14; 14 − 1 = 13.'],M=13,w=2,k=2,r=4,u=4,v=725,tr1=[];
+  if(novo){const g=sorteia(()=>{const a=R(4,9),b=R(3,8),c=R(2,6),d=R(2,6),e=R(1,9),r=pick([2,4]),k=r===2?R(1,7):pick([2,4,6,10]),v=pick([125,225,325,375,625,725]);return{a,b,c,d,e,r,k,v,w:R(1,9),M:a*b-c*d+e}},g=>{const x=g.k*10/g.r+g.v*4/100;g.u=x%10;g.m=g.w+(x-g.u)/10;return g.u>0&&g.M===g.m+8&&g.a*g.b>g.c*g.d&&g.c!==g.d});
+   e1=`${g.a} × ${g.b} − ${g.c} × ${g.d} + ${g.e}`;M=g.M;s1=[`Multiplicações primeiro: ${g.a*g.b} − ${g.c*g.d} + ${g.e}.`,`${g.a*g.b} − ${g.c*g.d} = ${g.a*g.b-g.c*g.d}; mais ${g.e} = ${M}.`];tr1=[{v:[(g.a*g.b-g.c)*g.d+g.e,1],m:'Você fez as contas na ordem em que aparecem. Multiplicação vem antes de mais e de menos.'}];({w,k,r,u,v}=g)}
+  const m=M-8,dv=num(v/1000),du='0,'+u,p1=num(k/r),p2=num(v*4/1000);
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta: depois do número do meio ainda vêm 4 números. ${fx(Y)} + 4 = ?`,f:Y=>RA(Y,I(4)),alvo:()=>I(M),at:()=>`${M}, o maior dos nove`},fonte:F5('2025/26, questão 18',novo),
+  t:`Um quadrado mágico 3 × 3 usa <b>9 números consecutivos</b>, e no centro fica sempre o número do meio. O maior e o menor são os resultados das expressões:<div style="margin:10px 0"><b>Maior:</b> ${e1}</div><div><b>Menor:</b> ${w} + ${k} × ${F(1,r)} − ${du} + ${dv} × 4</div><div style="margin-top:10px">Que número fica no centro?</div>`,
+  sfig:CHIPS([-4,-3,-2,-1,0,1,2,3,4].map(x=>({t:String(m+4+x),on:x===0}))),
+  steps:[{l:'1. Resultado da 1ª expressão (o maior)',a:A(M),tr:tr1},{l:'2. Resultado da 2ª expressão (o menor)',a:A(m)},{l:'3. Número do centro',a:A(m+4)}],
+  hint:'Primeiro as multiplicações, depois mais e menos, da esquerda para a direita. Entre 9 números seguidos, o do meio é o 5º.',sol:[...s1,`Na 2ª: ${k} × ${F(1,r)} = ${p1} e ${dv} × 4 = ${p2}. Fica ${w} + ${p1} − ${du} + ${p2} = ${m}.`,`De ${m} a ${M} são 9 números. O 5º deles é <b>${m+4}</b>.`]}},
+ /* 20: chance depende do total */
+ novo=>{let kF=6,kM=6,tF=60,tM=50,nm='CMRJ';if(novo)[kF,kM,tF,tM,nm]=sorteia(()=>{const k=R(3,9);return[k,Math.random()<.6?k:R(3,9),pick([20,25,30,40,50,60,75]),pick([20,25,30,40,50,60,75]),pick(['CMRJ','CMC','CMB','CMPA'])]},([a,b,c,d])=>c!==d&&a*d!==b*c&&(a/c>b/d?100*a%c:100*b%d)===0&&a*3<c&&b*3<d);
+  const f=red([kF,tF]),m=red([kM,tM]),mF=kF/tF>kM/tM,[k,t]=mF?[kF,tF]:[kM,tM],pc=100*k/t,rF=R(2,Math.min(9,tF-kF-6)),rM=R(2,Math.min(9,tM-kM-6)),ou=nm==='CMC'?'CMF':'CMC';
+  return{mir:{tp:'volta',q:Y=>`Coloque de volta: ${fx(Y)}% de ${t} atletas = ? (${t} × ${fx(Y)} ÷ 100)`,f:Y=>RM(Y,[t,100]),alvo:()=>I(k),at:()=>`${k}, os atletas do ${nm} nessa categoria`},fonte:F5('2025/26, questão 20',novo),
+  t:`Meninas competem só com meninas, e meninos só com meninos. Todos têm a mesma chance de vencer. Em qual categoria o <b>${nm}</b> tem mais chance de ter o campeão, e qual é essa chance em <b>porcentagem</b>?`,
+  fig:TB(['Colégio','Feminino','Masculino'],[[nm,kF,kM],[ou,rF,rM],['Outros',tF-kF-rF,tM-kM-rM],['<b>TOTAL</b>',`<b>${tF}</b>`,`<b>${tM}</b>`]],280),
+  steps:[{l:`1. Chance do ${nm} no feminino (fração irredutível)`,a:A(f,true),tr:[{v:[kF,tF+tM],m:'Você usou todos os atletas. As meninas competem só com as meninas.'}]},{l:`2. Chance do ${nm} no masculino (fração irredutível)`,a:A(m,true),tr:[{v:[kM,tF+tM],m:'Você usou todos os atletas. Os meninos competem só com os meninos.'}]},{l:'3. Escreva a MAIOR das duas chances em % (só o número)',a:A(pc),tr:[{v:red([mF?100*kM:100*kF,mF?tM:tF]),m:'Essa é a menor das duas. Compare as frações de novo.'}]}],
+  hint:'Chance = atletas do colégio ÷ total da categoria. Para virar %, deixe o denominador igual a 100.',sol:[`Feminino: ${F(kF,tF)}${f[1]!==tF?` = ${FF(f)}`:''}.`,`Masculino: ${F(kM,tM)}${m[1]!==tM?` = ${FF(m)}`:''}.`,`A maior é a do ${mF?'feminino':'masculino'}: ${F(k,t)} = ${F(pc,100)} = <b>${pc}%</b>.`,kF===kM?`O colégio tem ${kF} atletas nas duas, mas a chance não é igual: depende do total de cada categoria.`:'Não basta contar os atletas do colégio: importa o total da categoria.']}},
+ /* 21: soma de vizinhos sempre igual */
+ novo=>{let n=21,a=20,k=12,b=26;if(novo)[n,a,k,b]=sorteia(()=>[2*R(7,13)+1,R(11,40),2*R(3,6),R(11,40)],v=>v[1]!==v[3]&&v[2]<v[0]);const na=(n+1)/2,nb=(n-1)/2,T=na*a+nb*b;
+  return{mir:{tp:'volta',q:Y=>`Tire o 1º círculo: ${fx(Y)} − ${a} = ? Sobram ${nb} pares de vizinhos, e cada par soma ${a+b}.`,f:Y=>RS(Y,I(a)),alvo:()=>I(nb*(a+b)),at:()=>`${nb} × ${a+b} = ${nb*(a+b)}`},fonte:F5('2026/27, questão 5',novo),
+  t:`São ${n} círculos ligados em fila. A soma de <b>dois círculos vizinhos</b> é sempre a mesma. Já se sabe o 1º (${a}) e o ${k}º (${b}). Qual é a soma dos números de todos os ${n} círculos?`,fig:CORR(n,a,k,b),sfig:CORR(n,a,k,b,true),
+  steps:[{l:'1. Que número está no 3º círculo?',a:A(a),tr:[{v:[b,1],m:'O 3º é vizinho do 2º, e o 1º também é. Então o 1º e o 3º têm que ser iguais.'}]},{l:`2. Em quantos círculos aparece o ${a}?`,a:A(na),tr:[{v:[nb,1],m:`Quase! A fila começa e termina com ${a}, então ele aparece uma vez a mais.`}]},{l:`3. Em quantos círculos aparece o ${b}?`,a:A(nb)},{l:'4. Qual é a soma de todos?',a:A(T),tr:[{v:[n*(a+b),2],m:`Quase! Isso valeria se os dois aparecessem a mesma quantidade de vezes. O ${a} aparece uma vez a mais.`}]}],
+  hint:'1º + 2º é igual a 2º + 3º. O que isso diz sobre o 1º e o 3º?',sol:['Como 1º + 2º = 2º + 3º, o 1º e o 3º são iguais. Os números se alternam.',`Posições ímpares: ${a}. Posições pares: ${b} (o ${k}º é par).`,`${n} círculos: ${na} ímpares e ${nb} pares.`,`${na} × ${a} + ${nb} × ${b} = ${na*a} + ${nb*b} = <b>${T}</b>.`]}},
+ /* 22: expressão com frações, zero e decimais (números sempre mais leves que os da prova) */
+ ()=>{const g=sorteia(()=>{const[a,b]=pick([[2,3],[3,4],[4,6],[3,6],[2,5],[4,5],[2,4],[5,10]]),c=R(1,5),e=R(1,5),d=R(2,6),i=R(2,3),j=R(2,5),h=R(2,6),v=pick([10,20,25,40,50]);const u=v*i*j,f=Math.floor(u/100)+1;return{a,b,c,d,e,h,i,j,v,u,f,g:f*100-u}},g=>g.g>0&&g.g<100&&g.c+g.e<=8);
+  const{a,b,c,d,e,h,i,j,v,u,f}=g,p=red([b-a,a*b]),n=c+e,x=RM(p,I(n)),y=red([v,100]),z=RA(x,y),L=lcm(x[1],y[1]),L0=lcm(a,b),gd=num(g.g/100);
+  return{mir:{tp:'inversa',q:Y=>`Prova real: ${fx(Y)} − ${FF(y)} = ?`,f:Y=>RS(Y,y),alvo:()=>x,at:()=>`${FF(x)}, a primeira metade da expressão`},fonte:'No estilo da CMC 2026/27, questão 8 (números mais leves)',
+  t:`Calcule e dê a resposta em <b>fração irredutível</b>:<div class="q" style="margin-top:12px;line-height:2.4">${[`(${F(1,a)} − ${F(1,b)})`,`× (${c} + 0 × ${d} + ${e})`,`+ (${f} − ${gd})`,`÷ (${h} × 0 + ${i} × ${j})`].map(x=>`<span style="white-space:nowrap">${x}</span>`).join(' ')}</div>`,
+  steps:[{l:'1. Primeiro parêntese (fração irredutível)',a:A(p,true)},{l:'2. Segundo parêntese',a:A(n),tr:[{v:[c*d+e,1],m:'Qualquer número vezes zero é zero. E a multiplicação vem antes da soma.'}]},{l:'3. (1º parêntese) × (2º parêntese), em fração irredutível',a:A(x,true)},{l:`4. (${f} − ${gd}) ÷ (${h} × 0 + ${i} × ${j}), em fração irredutível`,a:A(y,true),tr:[{v:red([u,100*(h+i*j)]),m:`${h} × 0 é zero, não ${h}.`}]},{l:'5. Some as duas partes (fração irredutível)',a:A(z,true)}],
+  hint:'Primeiro os parênteses. Dentro deles, × e ÷ antes de + e −. Tudo que multiplica zero some.',sol:[`${F(1,a)} − ${F(1,b)} = ${F(L0/a,L0)} − ${F(L0/b,L0)} = ${FF(p)}.`,`${c} + 0 + ${e} = ${n}.`,`${FF(p)} × ${n} = ${FF(x)}.`,`${f} − ${gd} = ${num(u/100)} e ${h} × 0 + ${i} × ${j} = ${i*j}. ${num(u/100)} ÷ ${i*j} = ${num(v/100)} = ${FF(y)}.`,`${FF(x)} + ${FF(y)} = ${F(x[0]*L/x[1],L)} + ${F(y[0]*L/y[1],L)} = <b>${FF(z)}</b>.`]}},
+ /* 23: receita e embalagem fechada */
+ novo=>{let n=4,o=300,po=550,fa=600,pf=400,l=500,pl=520;if(novo)[n,o,po,fa,pf,l,pl]=sorteia(()=>[R(3,6),pick([150,200,250,300]),R(10,18)*50,pick([200,300,400,500,600]),R(6,14)*50,pick([250,300,400,500]),R(8,14)*50],v=>(v[0]*v[1])%400!==0&&v[0]*v[3]%1000!==0);
+  const g=Math.ceil(n*o/400),cx=Math.ceil(n*l/1000),c1=g*po,c2=n*fa*pf/1000,c3=cx*pl,T=c1+c2+c3,bolo=novo?pick(['bolos de laranja','bolos de fubá','bolos de chocolate']):'bolos de cenoura';
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} − ${cv(c1)} − ${cv(c2)} = ?`,f:Y=>decF(RS(Y,[c1+c2,100])),alvo:()=>decF([c3,100]),at:()=>`${cv(c3)}, o gasto com leite`},fonte:F5('2026/27, questão 2',novo),
+  t:`Para fazer <b>${n}</b> ${bolo}, faltam só óleo, farinha e leite. A farinha é vendida a granel (qualquer quantidade). O óleo e o leite, só em <b>embalagem fechada</b>. Quanto custa a compra?`,
+  fig:TB(['Produto','Para 1 bolo','Preço'],[['Óleo',o+' ml','garrafa de 400 ml: R$ '+cv(po)],['Farinha',fa+' g','1 kg: R$ '+cv(pf)],['Leite',l+' ml','caixa de 1 litro: R$ '+cv(pl)]]),
+  steps:[{l:`1. Quantas garrafas de óleo é preciso comprar?`,a:A(g),tr:[{v:red([n*o,400]),m:'Não dá para comprar um pedaço de garrafa. Arredonde para cima.'},{v:[Math.floor(n*o/400),1],m:'Com essas garrafas ainda falta óleo. É preciso abrir mais uma.'}]},{l:'2. Gasto com óleo (R$)',a:AC(c1)},{l:'3. Gasto com farinha (R$)',a:AC(c2)},{l:'4. Gasto com leite (R$)',a:AC(c3)},{l:'5. Total da compra (R$)',a:AC(T)}],
+  hint:`Multiplique a receita por ${n} primeiro. 1 kg = 1000 g e 1 litro = 1000 ml. Embalagem fechada: arredonde para cima.`,sol:[`Óleo: ${n} × ${o} = ${n*o} ml. ${n*o} ÷ 400 ${n*o%400?`dá ${Math.floor(n*o/400)} e sobram ${n*o%400} ml: compre ${g}`:`= ${g}`} garrafas.`,`${g} × ${cv(po)} = R$ ${cv(c1)}.`,`Farinha: ${n} × ${fa} = ${n*fa} g = ${num(n*fa/1000)} kg. ${num(n*fa/1000)} × ${cv(pf)} = R$ ${cv(c2)}.`,`Leite: ${n} × ${l} = ${n*l} ml, ${cx>1?`${cx} caixas`:'1 caixa'}: R$ ${cv(c3)}.`,`Total: ${cv(c1)} + ${cv(c2)} + ${cv(c3)} = <b>R$ ${cv(T)}</b>.`]}},
+ /* 24: tangram como fração do quadrado */
+ novo=>{let on=[3,4,5],S=64;const pz=o=>o.reduce((a,i)=>a+TGP[i][1],0);if(novo)[on,S]=sorteia(()=>[[0,1,2,3,4,5,6].filter(()=>Math.random()<.42),16*R(2,12)],v=>v[0].length>=2&&v[0].length<=4&&pz(v[0])>=3&&pz(v[0])<=11);
+  const k=pz(on),f=red([k,16]),X=S*k/16,ds=on.map(i=>`${TGP[i][0]} ${TGP[i][1]}`);
+  return{mir:{tp:'inversa',q:Y=>`Caminho de volta: ${fx(Y)} ÷ ${f[0]} × ${f[1]} = ?`,f:Y=>RM(RD(Y,I(f[0])),I(f[1])),alvo:()=>I(S),at:()=>`${S} cm², o quadrado inteiro`},fonte:F5('2025/26, questão 8',novo),
+  t:`O tangram tem 7 peças que formam um quadrado de <b>${S} cm²</b>. Qual é a área da parte pintada?`,fig:TANG(on),
+  steps:[{l:'1. O triângulo pequeno cabe 16 vezes no quadrado. Quantos triângulos pequenos cabem na parte pintada?',a:A(k),tr:[{v:[on.length,1],m:'Você contou as peças, mas elas têm tamanhos diferentes. Conte quantos triângulos pequenos cabem em cada uma.'}]},{l:'2. Que fração do quadrado está pintada? (irredutível)',a:A(f,true),tr:[{v:[on.length,7],m:'Truque do Meio-a-Meio! São 7 peças, mas de tamanhos diferentes. Fração só vale com partes iguais.'}]},{l:'3. Área da parte pintada (cm²)',a:A(X)}],
+  hint:'Em triângulos pequenos: o quadrado, o paralelogramo e o triângulo médio valem 2 cada. O triângulo grande vale 4.',sol:[`Em triângulos pequenos: ${lig(ds)}. Total: ${k}.`,`O quadrado todo vale 16: ${F(k,16)}${f[1]!==16?` = ${FF(f)}`:''}.`,`${S} ÷ 16 = ${S/16} cm² cada triângulo pequeno. ${k} × ${S/16} = <b>${X} cm²</b>.`]}}
+);
+/* 1 = mais direta, 3 = mais trabalhosa: as inéditas entram das diretas para as trabalhosas */
+const DIF5=[2,2,2,3,1,3,2,2,3,1, 3,2,3,2,3,2,2,2,1,3,2,1,3,2,1];
+/* monta a missão: no máximo 3 tipos inéditos, e o resto são os vistos há mais tempo */
+function escolhe5(p,fora){const visto=i=>((p.p5u||{})[i])||((p.p5[i]||0)>0?1:0);
+ const c=P5.map((_,i)=>i).filter(i=>!fora.includes(i)).map(i=>({i,v:visto(i),d:DIF5[i]||2,r:Math.random()}));
+ const nov=c.filter(x=>!x.v).sort((a,b)=>a.d-b.d||a.r-b.r),vel=c.filter(x=>x.v).sort((a,b)=>a.v-b.v||a.r-b.r);
+ const n=Math.min(nov.length,Math.max(3,5-vel.length));
+ return nov.slice(0,n).concat(vel.slice(0,5-n)).sort((a,b)=>a.d-b.d||a.r-b.r).map(x=>x.i)}
 
 /* ---------- AULAS: ideias com desenho + 2 exemplos resolvidos por nível ---------- */
 const AULA={
@@ -451,7 +603,13 @@ ex:[
  {h:'Porcentagem é fração de 100',fig:TAPE(10,3,{labs:ALL(10,'20'),br:[{a:0,b:3,t:'30% de 200 = 60',up:true,c:FC.r},{a:0,b:10,t:'200 = 100%',up:false}]}),
   t:`30% quer dizer ${F(30,100)}, que é ${F(3,10)}. Para achar 30% de 200: 1% = 200 ÷ 100 = 2, e 30 × 2 = <b>60</b>. Um segundo desconto é sempre sobre o preço <b>já reduzido</b>, igual ao “do que sobrou”. Por isso 30% e depois 10% não dá 40%.`},
  {h:'A hora tem 60 minutos, não 100',fig:CHIPS([{t:'2,5 h'},{t:'150 min',op:'× 60',on:1}],{arrow:1,lab:'2,5 horas vezes 60 dá 150 minutos'}),
-  t:`2,5 horas não é 2 h e 5 min: é 2 horas e <b>meia</b>. Para passar horas para minutos, multiplique por 60: 2,5 × 60 = 150. Para passar segundos para minutos, divida por 60: 30 s = ${F(30,60)} = 0,5 min.`}],
+  t:`2,5 horas não é 2 h e 5 min: é 2 horas e <b>meia</b>. Para passar horas para minutos, multiplique por 60: 2,5 × 60 = 150. Para passar segundos para minutos, divida por 60: 30 s = ${F(30,60)} = 0,5 min.`},
+ {h:'Média: juntar tudo e repartir igual',fig:CHIPS([{t:'6 + 8 + 10',u:'junte'},{t:'24',op:'=',u:'total'},{t:'8',op:'÷ 3',u:'média',on:1}],{arrow:1,lab:'6 mais 8 mais 10 dá 24, dividido por 3 dá 8'}),
+  t:'A média de 6, 8 e 10 é (6 + 8 + 10) ÷ 3 = <b>8</b>. Na prova, quase sempre é ao contrário: dão a média e escondem um número. Volte o filme: <b>média × quantidade = total</b>. Se a média de 3 números é 8, juntos eles somam 24.'},
+ {h:'Quem vem primeiro na expressão',fig:CHIPS([{t:'( )',u:'1º'},{t:'× ÷',u:'2º'},{t:'+ −',u:'3º',on:1}],{arrow:1,lab:'ordem: parênteses, depois vezes e dividir, depois mais e menos'}),
+  t:'2 + 3 × 4 é 2 + 12 = <b>14</b>, e não 20. Parênteses primeiro, depois × e ÷, por último + e −. E cuidado com o zero: 5 + 0 × 9 é 5, porque só o 9 some.'},
+ {h:'Fração vira número com vírgula',fig:CHIPS([{t:'3/8',u:'fração'},{t:'0,375',op:'3 ÷ 8',u:'com vírgula',on:1}],{arrow:1,lab:'3 dividido por 8 dá 0,375'}),
+  t:`O traço da fração é uma divisão: ${F(3,8)} = 3 ÷ 8 = 0,375. Quando a questão mistura ${F(3,8)} com 0,45, passe tudo para vírgula e complete com zeros: 0,375 e 0,450. Agora dá para ver quem é maior.`}],
 ex:[
  {t:'Um tanque estava com '+F(3,5)+' da capacidade. Depois de retirar 24 litros, ficou com '+F(1,3)+'. Qual a capacidade do tanque?',
   s:['Os 24 litros são a diferença entre as duas frações: '+F(3,5)+' − '+F(1,3)+'.',
@@ -628,7 +786,7 @@ const PW={
 const LVPW={1:['tab','div'],2:['tab','mdc'],3:['mmc','tab','div'],4:['div','adsub','tab'],5:['adsub','mult','div','dec']};
 /* etapas que são SÓ conta básica (o raciocínio de frações já foi feito na etapa anterior): erro aqui aponta para o poder */
 const PWSTEP={4:[[null,'adsub',null,'adsub'],[null,null,'tab'],[null,null]],
- 5:[[null,null,'tab'],[null,null,null,null,'adsub'],['dec',null,'adsub',null],[null,null,null,'tab'],[null,null],['adsub',null,'adsub',null,'adsub'],[null,null,'adsub',null]]};
+ 5:[[null,null,'tab'],[null,null,null,null,'adsub'],['dec',null,'adsub',null],[null,null,null,'tab'],[null,null],['adsub',null,'adsub',null,'adsub'],[null,null,'adsub',null],[],[],[],[null,null,null,null,'dec'],[],[null,'adsub',null,'adsub'],[],[null,null,'adsub'],['adsub',null,null],[null,null,null,'dec'],[null,'adsub',null,null,'adsub'],[],[],[],[],[],[null,null,null,null,'dec'],[]]};
 /* ---------- mundos: o Circo usa os níveis 1 a 5; os Detetives, 11 a 15 (conteúdo em detetives.js) ---------- */
 let DET=null;try{DET=window.MUNDO_DET?window.MUNDO_DET({R,pick,gcd,lcm,red,A,I,RA,RS,RM,RD,fx,SV,TX,BR,CHIPS,STACK,FC,NOMES,AMIGOS,st}):null}catch(e){DET=null}
 if(DET){Object.assign(G,DET.G);Object.assign(AULA,DET.AULA);Object.assign(LVPW,DET.LVPW);Object.assign(PWSTEP,DET.PWSTEP);CH.lupita=DET.girafa}
@@ -819,9 +977,7 @@ function vHome(){const p=P();const U=W.unl(p),errN=errDe(p,W.base+1).length;
 
 function start(lv){const p=P();moedasDe(p);const list=[];
  errDe(p,lv).slice(0,2).forEach(e=>list.push({...gen(e.lv,e.g),rev:true}));const jaVai=list.filter(q=>q.lv===5).map(q=>q.g);
- if(lv===5){/* os 5 tipos vistos há mais tempo: um tipo não volta na missão seguinte */
-  const visto=i=>((p.p5u||{})[i])||((p.p5[i]||0)>0?1:0);
-  [...P5.keys()].filter(i=>!jaVai.includes(i)).map(i=>[visto(i),Math.random(),i]).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).slice(0,5).forEach(x=>list.push(gen(5,x[2])))}
+ if(lv===5)escolhe5(p,jaVai).forEach(g=>list.push(gen(5,g)));
  else if(lv===15){const rev=list.filter(q=>q.lv===15).map(q=>q.g);DET.P5.map((_,i)=>i).filter(i=>!rev.includes(i)).sort((a,b)=>(p.p5['d'+a]||0)-(p.p5['d'+b]||0)).slice(0,4).forEach(i=>list.push(gen(15,i)))}
  else for(let i=0;i<5;i++)list.push(gen(lv));
  ses={lv,list,i:0,step:0,inp:'',hint:false,res:[],exStep:0,wrong:false,tries:0,pts:0,ene:0};const first=!p.seen['i'+lv];
@@ -876,9 +1032,11 @@ function vSala(){const p=P();const all=Object.keys(PW);
  ${all.map(k=>{const c=eff(p,k);return`<div class="card" style="padding:14px"><div class="hd" style="margin:0"><div style="display:flex;gap:10px;align-items:center">${gemSvg(k,c,36)}<div><b style="font-size:17px">${PW[k].nm}</b><div class="mut">${pwStatus(c)}${(p.pw[k]&&p.pw[k].sus)?` · ${p.pw[k].sus} erro(s) na missão ligados a ele`:''}</div></div></div>${batt(c)}</div><button class="btn sec" data-k="${k}" style="margin-top:10px">Recarregar</button></div>`}).join('')}`;
  $('#vm').onclick=()=>{view='mapa';render()};app.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{ses=null;trainGo(b.dataset.k,()=>{view='sala';render()})})}
 
-const aulaK=lv=>lv===5?'a5b':'a'+lv;
+const aulaK=lv=>lv===5?'a5c':'a'+lv;
+/* quem já viu a aula antiga da fase 5 (5 cartões) vê só os cartões novos */
+const aulaIni=(p,lv,n)=>p.seen[aulaK(lv)]?n:lv===5&&p.seen.a5b?5:0;
 function vEx(){const p=P(),lv=ses.lv,A=AULA[lv],L=lvl(lv);
- if(ses.card==null){ses.exI=(p.ses||0)%A.ex.length;ses.card=p.seen[aulaK(lv)]?A.cards.length:0;ses.exStep=0}
+ if(ses.card==null){ses.exI=(p.ses||0)%A.ex.length;ses.card=aulaIni(p,lv,A.cards.length);ses.exStep=0}
  if(ses.card<A.cards.length){const c=A.cards[ses.card],last=ses.card===A.cards.length-1;
   app.innerHTML=`<div class="note">Fase ${L.f||L.n} · ${L.nome}</div><h2 style="font-size:30px;margin-bottom:6px">Entenda a ideia</h2>
   <div class="prog">${A.cards.map((_,i)=>`<i class="${i<=ses.card?'d':''}"></i>`).join('')}</div>${cardHtml(c)}
@@ -910,7 +1068,8 @@ function vQ(){const q=ses.list[ses.i];const st=q.steps[ses.step];const total=ses
  <div id="ans"></div>`;
  $('#vaula').onclick=()=>{aulaRev={lv:q.lv,txt:'Voltar para a questão',back:()=>{view='q';render()}};view='aula';render()};
  ansArea()}
-const fmtA=a=>a.v[1]===1?num(a.v[0]):a.v.dec?num((a.v[0]/a.v[1]).toFixed(2)):a.v[0]+'/'+a.v[1];
+const decTxt=x=>{const s=x.toFixed(2);return num(Math.abs(+s-x)<1e-9?s:+x.toFixed(4))};
+const fmtA=a=>a.v[1]===1?num(a.v[0]):a.v.dec?decTxt(a.v[0]/a.v[1]):a.v[0]+'/'+a.v[1];
 const MTP={inversa:'Operação inversa (desfazer a conta)',volta:'Colocar a resposta de volta no problema'};
 function mirNeeded(q){return q.mir&&q.steps.length>1&&ses.step===q.steps.length-1}
 function mirAvail(q){return q.mir&&ses.step===q.steps.length-1}
@@ -955,6 +1114,7 @@ document.addEventListener('keydown',e=>{if(view!=='q'||!ses||ses.fb||ses.mir)ret
 function check(fromMir){const q=ses.list[ses.i];const st=q.steps[ses.step];const v=parse(ses.inp);
  if(!v){ses.fb=`<div class="fb bad">Não entendi a resposta. Use números, a barra (3/4) ou vírgula (2,5).</div><button class="btn sec" id="retry">Digitar de novo</button>`;ansArea();return}
  const eq=v[0]*st.a.v[1]===st.a.v[0]*v[1];const r=red(v);const irrOk=!st.a.irr||(r[0]===v[0]&&r[1]===v[1]);
+ if(eq&&st.a.vg&&ses.inp.includes('/')){ses.fb=`<div class="fb bad">O valor está certo, mas aqui a resposta tem que ser escrita com vírgula. Divida o de cima pelo de baixo.</div><button class="btn sec" id="retry">Escrever com vírgula</button>`;ansArea();return}
  if(eq&&!irrOk&&!ses.simp){ses.simp=true;ses.fb=`<div class="fb bad">O valor está certo, mas dá para simplificar mais. Divida em cima e embaixo pelo mesmo número.</div><button class="btn sec" id="retry">Simplificar</button>`;ansArea();return}
  if(eq&&irrOk){const mOk=ses.mirOk,cg=ses.caught;ses.step++;ses.inp='';ses.simp=false;
   if(ses.step>=q.steps.length){finishQ(true,null,mOk,cg);return}ses.mirOk=false;ses.caught=false;
@@ -1036,6 +1196,6 @@ render();
 window.addEventListener('error',e=>{try{setSync('Algo deu errado; toque em trocar e entre de novo')}catch(_){}});
 })();
 </script>
-<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-28a</div>
+<div style="text-align:center;font-size:11px;opacity:.4;margin:0 0 16px">versão 2026-12-31a</div>
 </body>
 </html>
